@@ -178,7 +178,7 @@ export default function ReviewModerationTable({
             key={review.id}
             className={`bg-white/[0.03] border rounded-2xl overflow-hidden transition-all duration-300 ${
               !review.is_approved
-                ? "border-l-4 border-l-amber-400 border-t-white/10 border-r-white/10 border-b-white/10"
+                ? "border-amber-400/40 hover:border-amber-400/60"
                 : "border-white/10 hover:border-white/25"
             }`}
           >
