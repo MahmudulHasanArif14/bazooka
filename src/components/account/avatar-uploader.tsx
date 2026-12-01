@@ -21,7 +21,6 @@ export default function AvatarUploader({
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
-  // Keep preview in sync when currentUrl changes from server
   useEffect(() => {
     if (!uploading) setPreview(currentUrl);
   }, [currentUrl, uploading]);
@@ -30,7 +29,6 @@ export default function AvatarUploader({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate client-side before uploading
     const allowed = ["image/jpeg", "image/png", "image/webp"];
     if (!allowed.includes(file.type)) {
       toast.error("Only JPG, PNG, WEBP allowed");
@@ -77,13 +75,15 @@ export default function AvatarUploader({
 
   return (
     <div className="relative inline-block group">
-      {/* Main avatar */}
+      {/* Avatar ring */}
       <div
-        className={`relative w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden transition-all duration-300 ${
-          justUploaded
-            ? "ring-4 ring-green-500/40"
-            : "ring-2 ring-white/10 group-hover:ring-white/25"
-        }`}
+        className="relative w-20 h-20 md:w-24 md:h-24 rounded-full overflow-hidden transition-all duration-300"
+        style={{
+          outline: justUploaded
+            ? "3px solid var(--green)"
+            : "2px solid var(--line)",
+          outlineOffset: 2,
+        }}
       >
         {showImage ? (
           <Image
@@ -95,22 +95,29 @@ export default function AvatarUploader({
             onError={() => setImgError(true)}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-2xl font-bold text-cyan-300 bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-            {initials || <User className="w-8 h-8" />}
+          <div
+            className="w-full h-full flex items-center justify-center text-2xl font-bold"
+            style={{ background: "var(--bg2)", color: "var(--ink)" }}
+          >
+            {initials || <User className="w-8 h-8" style={{ color: "var(--ink2)" }} />}
           </div>
         )}
 
-        {/* Uploading overlay */}
         {uploading && (
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center">
-            <Loader2 className="w-6 h-6 text-white animate-spin" />
+          <div
+            className="absolute inset-0 backdrop-blur-sm flex items-center justify-center"
+            style={{ background: "rgba(13,43,32,0.5)" }}
+          >
+            <Loader2 className="w-6 h-6 animate-spin" style={{ color: "var(--onGreen)" }} />
           </div>
         )}
 
-        {/* Success check */}
         {justUploaded && !uploading && (
-          <div className="absolute inset-0 bg-green-500/20 flex items-center justify-center animate-in fade-in duration-300">
-            <Check className="w-8 h-8 text-green-400" strokeWidth={3} />
+          <div
+            className="absolute inset-0 flex items-center justify-center animate-in fade-in duration-300"
+            style={{ background: "rgba(14,90,59,0.2)" }}
+          >
+            <Check className="w-8 h-8 strokeWidth-3" style={{ color: "var(--green)" }} strokeWidth={3} />
           </div>
         )}
       </div>
@@ -120,14 +127,14 @@ export default function AvatarUploader({
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
-        className="absolute -bottom-0.5 -right-0.5 w-8 h-8 md:w-9 md:h-9 rounded-full bg-white text-black flex items-center justify-center shadow-lg hover:bg-gray-100 hover:scale-110 active:scale-95 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+        className="absolute -bottom-0.5 -right-0.5 w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+        style={{ background: "var(--ink)", color: "var(--onGreen)" }}
         title="Change photo"
         aria-label="Change profile photo"
       >
         <Camera className="w-3.5 h-3.5 md:w-4 md:h-4" />
       </button>
 
-      {/* Hidden file input */}
       <input
         ref={inputRef}
         type="file"

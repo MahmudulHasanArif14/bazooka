@@ -10,22 +10,27 @@ export default function CartStat() {
   return (
     <Link
       href="/cart"
-      className="block h-full bg-white/[0.03] border border-white/10 rounded-2xl p-4 transition-all duration-300 hover:border-white/25 hover:bg-white/[0.05] relative overflow-hidden group"
+      className="block h-full p-4 rounded-xl transition-all duration-300 hover:-translate-y-1 group"
+      style={{
+        background: "var(--card)",
+        border: "1px solid var(--line)",
+      }}
     >
-      {/* Accent glow on hover */}
-      <div className="absolute -top-12 -right-12 w-24 h-24 rounded-full bg-green-500/10 blur-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-      <div className="relative">
-        <div className="w-9 h-9 rounded-lg bg-green-500/10 border border-green-500/20 flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110">
-          <ShoppingBag className="w-4 h-4 text-green-400" />
-        </div>
-        <p className="text-2xl font-bold text-white tabular-nums">
-          {cartCount}
-        </p>
-        <p className="text-[10px] text-gray-500 uppercase tracking-[0.2em] mt-1">
-          Cart
-        </p>
+      <div
+        className="p-2 rounded-lg w-fit transition-transform duration-300 group-hover:scale-110"
+        style={{ background: "var(--bg2)" }}
+      >
+        <ShoppingBag className="w-5 h-5" style={{ color: "var(--green)" }} />
       </div>
+      <p className="text-2xl font-bold mt-3 tabular-nums" style={{ color: "var(--ink)" }}>
+        {cartCount}
+      </p>
+      <p
+        className="text-[10px] uppercase tracking-[0.2em] mt-1"
+        style={{ color: "var(--ink2)" }}
+      >
+        Cart
+      </p>
     </Link>
   );
 }
