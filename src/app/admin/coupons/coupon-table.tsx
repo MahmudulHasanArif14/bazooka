@@ -9,9 +9,7 @@ import {
   Copy,
   Check,
   Ticket,
-  AlertTriangle,
   Loader2,
-  X,
 } from "lucide-react";
 import { deleteCoupon, toggleCouponActive } from "@/actions/coupons";
 import { toast } from "sonner";
@@ -31,44 +29,27 @@ type Coupon = {
   is_active: boolean;
 };
 
+function statusOf(coupon: Coupon): { label: string; style: React.CSSProperties } {
+  const isExpired = coupon.expires_at && new Date(coupon.expires_at) < new Date();
+  const isExhausted = coupon.usage_limit && coupon.used_count >= coupon.usage_limit;
+  if (isExpired) return { label: "Expired", style: { background: "rgba(13,43,32,0.06)", color: "#56625B" } };
+  if (isExhausted) return { label: "Used up", style: { background: "rgba(192,57,43,0.08)", color: "#C0392B" } };
+  if (coupon.is_active) return { label: "Active", style: { background: "rgba(14,90,59,0.10)", color: "#0E5A3B" } };
+  return { label: "Disabled", style: { background: "rgba(13,43,32,0.06)", color: "#56625B" } };
+}
+
+const BADGE_BASE: React.CSSProperties = {
+  display: "inline-flex", alignItems: "center",
+  font: "600 10px Archivo,sans-serif",
+  textTransform: "uppercase", letterSpacing: "0.08em",
+  padding: "3px 9px", borderRadius: 999,
+};
+
 export default function CouponTable({ coupons }: { coupons: Coupon[] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-
-  // ============================================================
-  // HELPERS
-  // ============================================================
-  const statusOf = (coupon: Coupon) => {
-    const isExpired =
-      coupon.expires_at && new Date(coupon.expires_at) < new Date();
-    const isExhausted =
-      coupon.usage_limit && coupon.used_count >= coupon.usage_limit;
-
-    if (isExpired) {
-      return {
-        label: "Expired",
-        className: "bg-white/5 text-gray-400 border-white/10",
-      };
-    }
-    if (isExhausted) {
-      return {
-        label: "Used up",
-        className: "bg-red-500/10 text-red-300 border-red-500/20",
-      };
-    }
-    if (coupon.is_active) {
-      return {
-        label: "Active",
-        className: "bg-green-500/10 text-green-300 border-green-500/20",
-      };
-    }
-    return {
-      label: "Disabled",
-      className: "bg-white/5 text-gray-400 border-white/10",
-    };
-  };
 
   const handleDelete = (id: string) => {
     setDeletingId(id);
@@ -102,168 +83,112 @@ export default function CouponTable({ coupons }: { coupons: Coupon[] }) {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  // ============================================================
-  // EMPTY STATE
-  // ============================================================
   if (coupons.length === 0) {
     return (
-      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-12 text-center">
-        <div className="relative inline-flex mb-6">
-          <div className="absolute inset-0 bg-cyan-500/20 rounded-full blur-2xl" />
-          <div className="relative w-16 h-16 rounded-3xl bg-white/[0.03] border border-white/10 flex items-center justify-center">
-            <Ticket className="w-7 h-7 text-cyan-400" />
-          </div>
+      <div style={{ padding: "48px 24px", borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)", textAlign: "center" }}>
+        <div style={{ width: 56, height: 56, borderRadius: 16, background: "var(--bg2)", border: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+          <Ticket style={{ width: 24, height: 24, color: "var(--ink2)" }} />
         </div>
-        <h3 className="text-lg font-bold text-white mb-2">No coupons yet</h3>
-        <p className="text-sm text-gray-400 mb-6">
+        <h3 style={{ font: "700 18px Archivo,sans-serif", color: "var(--ink)", margin: "0 0 8px" }}>No coupons yet</h3>
+        <p style={{ font: "400 13px Archivo,sans-serif", color: "var(--ink2)", margin: "0 0 24px" }}>
           Create your first coupon and start driving sales.
         </p>
         <Link
           href="/admin/coupons/new"
-          className="inline-flex items-center gap-2 bg-white text-black px-6 py-3 rounded-lg text-xs tracking-[0.2em] font-medium hover:bg-gray-200 transition"
+          style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 44, padding: "0 24px", borderRadius: 999, background: "var(--ink)", color: "var(--bg)", font: "600 11px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.1em", textDecoration: "none" }}
         >
-          CREATE COUPON
+          Create Coupon
         </Link>
       </div>
     );
   }
 
-  // ============================================================
-  // MAIN TABLE / CARDS
-  // ============================================================
   return (
     <>
-      {/* ============================================================ */}
-      {/* DESKTOP TABLE */}
-      {/* ============================================================ */}
-      <div className="hidden md:block bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="border-b border-white/5 bg-white/[0.02]">
-              <tr>
-                <Th>Code</Th>
-                <Th>Discount</Th>
-                <Th>Uses</Th>
-                <Th>Expires</Th>
-                <Th>Status</Th>
-                <Th align="right">Actions</Th>
+      {/* Desktop Table */}
+      <div className="hidden md:block" style={{ borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)", overflow: "hidden" }}>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ background: "var(--bg2)", borderBottom: "1px solid var(--line)" }}>
+                {["Code", "Discount", "Uses", "Expires", "Status", "Actions"].map((h, i) => (
+                  <th key={h} style={{ padding: "12px 16px", font: "600 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink2)", textAlign: i === 5 ? "right" : "left" }}>
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
-              {coupons.map((coupon) => {
+            <tbody>
+              {coupons.map((coupon, idx) => {
                 const status = statusOf(coupon);
                 return (
-                  <tr
-                    key={coupon.id}
-                    className="hover:bg-white/[0.02] transition-colors duration-200"
-                  >
-                    {/* Code */}
-                    <td className="p-4">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-sm text-white">
-                          {coupon.code}
-                        </span>
+                  <tr key={coupon.id} style={{ borderBottom: idx < coupons.length - 1 ? "1px solid var(--line)" : "none" }}>
+                    <td style={{ padding: "14px 16px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <span style={{ font: "700 13px 'Courier New',monospace", color: "var(--ink)" }}>{coupon.code}</span>
                         <button
                           onClick={() => handleCopy(coupon.code)}
-                          className="p-1 rounded text-gray-500 hover:text-white hover:bg-white/5 transition"
+                          style={{ padding: 4, borderRadius: 6, background: "transparent", border: "none", color: "var(--ink2)", cursor: "pointer" }}
                           title="Copy code"
                         >
-                          {copiedCode === coupon.code ? (
-                            <Check className="w-3 h-3 text-green-400" />
-                          ) : (
-                            <Copy className="w-3 h-3" />
-                          )}
+                          {copiedCode === coupon.code
+                            ? <Check style={{ width: 12, height: 12, color: "#0E5A3B" }} />
+                            : <Copy style={{ width: 12, height: 12 }} />}
                         </button>
                       </div>
                       {coupon.description && (
-                        <p className="text-xs text-gray-500 mt-1 truncate max-w-xs">
+                        <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", margin: "3px 0 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 240 }}>
                           {coupon.description}
                         </p>
                       )}
                     </td>
-
-                    {/* Discount */}
-                    <td className="p-4 text-sm text-white tabular-nums">
-                      {coupon.type === "percentage"
-                        ? `${coupon.value}% off`
-                        : `Tk${coupon.value} off`}
+                    <td style={{ padding: "14px 16px", font: "400 13px Archivo,sans-serif", color: "var(--ink)", fontVariantNumeric: "tabular-nums" }}>
+                      {coupon.type === "percentage" ? `${coupon.value}% off` : `Tk${coupon.value} off`}
                       {coupon.minimum_order_amount > 0 && (
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", margin: "2px 0 0" }}>
                           Min: Tk{coupon.minimum_order_amount}
                         </p>
                       )}
                     </td>
-
-                    {/* Uses */}
-                    <td className="p-4 text-sm text-white tabular-nums">
+                    <td style={{ padding: "14px 16px", font: "400 13px Archivo,sans-serif", color: "var(--ink)", fontVariantNumeric: "tabular-nums" }}>
                       {coupon.used_count}
                       {coupon.usage_limit && (
-                        <span className="text-gray-500">
-                          {" "}
-                          / {coupon.usage_limit}
-                        </span>
+                        <span style={{ color: "var(--ink2)" }}> / {coupon.usage_limit}</span>
                       )}
                     </td>
-
-                    {/* Expires */}
-                    <td className="p-4 text-xs text-gray-500 tabular-nums">
+                    <td style={{ padding: "14px 16px", font: "400 11px Archivo,sans-serif", color: "var(--ink2)", fontVariantNumeric: "tabular-nums" }}>
                       {coupon.expires_at
-                        ? new Date(coupon.expires_at).toLocaleDateString(
-                            "en-US",
-                            {
-                              year: "numeric",
-                              month: "short",
-                              day: "numeric",
-                            },
-                          )
+                        ? new Date(coupon.expires_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })
                         : "Never"}
                     </td>
-
-                    {/* Status */}
-                    <td className="p-4">
-                      <span
-                        className={`inline-flex items-center text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full border font-medium ${status.className}`}
-                      >
-                        {status.label}
-                      </span>
+                    <td style={{ padding: "14px 16px" }}>
+                      <span style={{ ...BADGE_BASE, ...status.style }}>{status.label}</span>
                     </td>
-
-                    {/* Actions */}
-                    <td className="p-4">
-                      <div className="flex items-center justify-end gap-2">
+                    <td style={{ padding: "14px 16px" }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8 }}>
                         <button
-                          onClick={() =>
-                            handleToggle(coupon.id, coupon.is_active)
-                          }
+                          onClick={() => handleToggle(coupon.id, coupon.is_active)}
                           disabled={isPending}
-                          className={`text-[10px] uppercase tracking-wider px-3 py-1.5 rounded-lg border transition-all duration-300 ${
-                            coupon.is_active
-                              ? "border-white/10 text-gray-400 hover:text-white hover:border-white/25 hover:bg-white/5"
-                              : "border-cyan-500/20 text-cyan-400 hover:bg-cyan-500/10"
-                          } disabled:opacity-50`}
+                          style={{ font: "500 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", padding: "6px 12px", borderRadius: 8, border: "1px solid var(--line)", background: "var(--bg2)", color: "var(--ink2)", cursor: "pointer", opacity: isPending ? 0.5 : 1 }}
                         >
                           {coupon.is_active ? "Disable" : "Enable"}
                         </button>
-
                         <Link
                           href={`/admin/coupons/${coupon.id}`}
-                          className="p-2 rounded-lg text-gray-500 hover:text-white hover:bg-white/5 transition-all duration-300"
+                          style={{ padding: 8, borderRadius: 8, color: "var(--ink2)", display: "inline-flex" }}
                           title="Edit"
                         >
-                          <Pencil className="w-4 h-4" />
+                          <Pencil style={{ width: 15, height: 15 }} />
                         </Link>
-
                         <button
                           onClick={() => handleDelete(coupon.id)}
                           disabled={isPending || deletingId === coupon.id}
-                          className="p-2 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-all duration-300 disabled:opacity-50"
+                          style={{ padding: 8, borderRadius: 8, background: "transparent", border: "none", color: "var(--ink2)", cursor: "pointer", display: "inline-flex", opacity: (isPending || deletingId === coupon.id) ? 0.5 : 1 }}
                           title="Delete"
                         >
-                          {deletingId === coupon.id ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                          ) : (
-                            <Trash2 className="w-4 h-4" />
-                          )}
+                          {deletingId === coupon.id
+                            ? <Loader2 style={{ width: 15, height: 15 }} className="animate-spin" />
+                            : <Trash2 style={{ width: 15, height: 15 }} />}
                         </button>
                       </div>
                     </td>
@@ -275,126 +200,78 @@ export default function CouponTable({ coupons }: { coupons: Coupon[] }) {
         </div>
       </div>
 
-      {/* ============================================================ */}
-      {/* MOBILE CARDS */}
-      {/* ============================================================ */}
-      <div className="md:hidden space-y-3">
+      {/* Mobile Cards */}
+      <div className="md:hidden" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {coupons.map((coupon) => {
           const status = statusOf(coupon);
-          const isExpired =
-            coupon.expires_at && new Date(coupon.expires_at) < new Date();
-
           return (
-            <div
-              key={coupon.id}
-              className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 transition-all duration-300 hover:border-white/25"
-            >
-              {/* Code + status */}
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-sm text-white">
-                      {coupon.code}
-                    </span>
+            <div key={coupon.id} style={{ padding: 16, borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 12 }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span style={{ font: "700 13px 'Courier New',monospace", color: "var(--ink)" }}>{coupon.code}</span>
                     <button
                       onClick={() => handleCopy(coupon.code)}
-                      className="p-1 rounded text-gray-500 hover:text-white transition"
+                      style={{ padding: 4, borderRadius: 6, background: "transparent", border: "none", color: "var(--ink2)", cursor: "pointer" }}
                     >
-                      {copiedCode === coupon.code ? (
-                        <Check className="w-3 h-3 text-green-400" />
-                      ) : (
-                        <Copy className="w-3 h-3" />
-                      )}
+                      {copiedCode === coupon.code
+                        ? <Check style={{ width: 12, height: 12, color: "#0E5A3B" }} />
+                        : <Copy style={{ width: 12, height: 12 }} />}
                     </button>
                   </div>
                   {coupon.description && (
-                    <p className="text-xs text-gray-500 mt-1 line-clamp-2">
+                    <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", margin: "3px 0 0" }}>
                       {coupon.description}
                     </p>
                   )}
                 </div>
-                <span
-                  className={`shrink-0 inline-flex items-center text-[10px] uppercase tracking-wider px-2 py-1 rounded-full border font-medium ${status.className}`}
-                >
-                  {status.label}
-                </span>
+                <span style={{ ...BADGE_BASE, ...status.style, flexShrink: 0 }}>{status.label}</span>
               </div>
 
-              {/* Details grid */}
-              <div className="grid grid-cols-3 gap-3 py-3 border-y border-white/5 text-xs">
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, padding: "12px 0", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)", marginBottom: 12 }}>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">
-                    Discount
-                  </p>
-                  <p className="text-white font-medium tabular-nums">
-                    {coupon.type === "percentage"
-                      ? `${coupon.value}%`
-                      : `Tk${coupon.value}`}
+                  <p style={{ font: "500 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ink2)", marginBottom: 4 }}>Discount</p>
+                  <p style={{ font: "600 13px Archivo,sans-serif", color: "var(--ink)", fontVariantNumeric: "tabular-nums", margin: 0 }}>
+                    {coupon.type === "percentage" ? `${coupon.value}%` : `Tk${coupon.value}`}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">
-                    Uses
-                  </p>
-                  <p className="text-white font-medium tabular-nums">
+                  <p style={{ font: "500 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ink2)", marginBottom: 4 }}>Uses</p>
+                  <p style={{ font: "600 13px Archivo,sans-serif", color: "var(--ink)", fontVariantNumeric: "tabular-nums", margin: 0 }}>
                     {coupon.used_count}
-                    {coupon.usage_limit && (
-                      <span className="text-gray-500">
-                        {" "}
-                        / {coupon.usage_limit}
-                      </span>
-                    )}
+                    {coupon.usage_limit && <span style={{ color: "var(--ink2)" }}> / {coupon.usage_limit}</span>}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">
-                    Expires
-                  </p>
-                  <p className="text-white font-medium tabular-nums truncate">
-                    {coupon.expires_at
-                      ? new Date(coupon.expires_at).toLocaleDateString(
-                          "en-US",
-                          {
-                            month: "short",
-                            day: "numeric",
-                          },
-                        )
-                      : "Never"}
+                  <p style={{ font: "500 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ink2)", marginBottom: 4 }}>Expires</p>
+                  <p style={{ font: "600 13px Archivo,sans-serif", color: "var(--ink)", fontVariantNumeric: "tabular-nums", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {coupon.expires_at ? new Date(coupon.expires_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Never"}
                   </p>
                 </div>
               </div>
 
-              {/* Actions */}
-              <div className="flex items-center gap-2 pt-3">
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <button
                   onClick={() => handleToggle(coupon.id, coupon.is_active)}
                   disabled={isPending}
-                  className={`flex-1 text-[10px] uppercase tracking-wider px-3 py-2 rounded-lg border transition-all ${
-                    coupon.is_active
-                      ? "border-white/10 text-gray-400 hover:bg-white/5"
-                      : "border-cyan-500/20 text-cyan-400 hover:bg-cyan-500/10"
-                  } disabled:opacity-50`}
+                  style={{ flex: 1, font: "500 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", padding: "9px 0", borderRadius: 10, border: "1px solid var(--line)", background: "var(--bg2)", color: "var(--ink2)", cursor: "pointer", opacity: isPending ? 0.5 : 1 }}
                 >
                   {coupon.is_active ? "Disable" : "Enable"}
                 </button>
-
                 <Link
                   href={`/admin/coupons/${coupon.id}`}
-                  className="p-2 rounded-lg text-gray-500 hover:text-white hover:bg-white/5 transition"
+                  style={{ padding: 8, borderRadius: 8, color: "var(--ink2)", display: "inline-flex" }}
                 >
-                  <Pencil className="w-4 h-4" />
+                  <Pencil style={{ width: 15, height: 15 }} />
                 </Link>
-
                 <button
                   onClick={() => handleDelete(coupon.id)}
                   disabled={isPending || deletingId === coupon.id}
-                  className="p-2 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition disabled:opacity-50"
+                  style={{ padding: 8, borderRadius: 8, background: "transparent", border: "none", color: "var(--ink2)", cursor: "pointer", display: "inline-flex", opacity: (isPending || deletingId === coupon.id) ? 0.5 : 1 }}
                 >
-                  {deletingId === coupon.id ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Trash2 className="w-4 h-4" />
-                  )}
+                  {deletingId === coupon.id
+                    ? <Loader2 style={{ width: 15, height: 15 }} className="animate-spin" />
+                    : <Trash2 style={{ width: 15, height: 15 }} />}
                 </button>
               </div>
             </div>
@@ -402,24 +279,5 @@ export default function CouponTable({ coupons }: { coupons: Coupon[] }) {
         })}
       </div>
     </>
-  );
-}
-
-/* ============================================================ */
-/* Header Cell                                                   */
-/* ============================================================ */
-function Th({
-  children,
-  align = "left",
-}: {
-  children: React.ReactNode;
-  align?: "left" | "right";
-}) {
-  return (
-    <th
-      className={`p-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-500 text-${align}`}
-    >
-      {children}
-    </th>
   );
 }

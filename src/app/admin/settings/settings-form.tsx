@@ -16,50 +16,29 @@ type Setting = {
   description: string | null;
 };
 
-const CATEGORY_META: Record<
-  string,
-  { label: string; accent: "cyan" | "blue" | "purple" | "green" | "amber" }
-> = {
-  general: { label: "General", accent: "cyan" },
-  shipping: { label: "Shipping & Delivery", accent: "blue" },
-  social: { label: "Social Links", accent: "purple" },
-  seo: { label: "SEO", accent: "green" },
+const CATEGORY_LABEL: Record<string, string> = {
+  general: "General",
+  shipping: "Shipping & Delivery",
+  social: "Social Links",
+  seo: "SEO",
 };
 
-const ACCENT_COLORS = {
-  cyan: { dot: "bg-cyan-400", border: "border-cyan-500/30" },
-  blue: { dot: "bg-blue-400", border: "border-blue-500/30" },
-  purple: { dot: "bg-purple-400", border: "border-purple-500/30" },
-  green: { dot: "bg-green-400", border: "border-green-500/30" },
-  amber: { dot: "bg-amber-400", border: "border-amber-500/30" },
-};
-
-export default function SettingsForm({
-  initialSettings,
-}: {
-  initialSettings: Setting[];
-}) {
+export default function SettingsForm({ initialSettings }: { initialSettings: Setting[] }) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
 
-  const initialValues = initialSettings.reduce<Record<string, string>>(
-    (acc, s) => {
-      acc[s.key] = s.value ?? "";
-      return acc;
-    },
-    {},
-  );
+  const initialValues = initialSettings.reduce<Record<string, string>>((acc, s) => {
+    acc[s.key] = s.value ?? "";
+    return acc;
+  }, {});
 
-  const { register, handleSubmit } = useForm<Record<string, string>>({
-    defaultValues: initialValues,
-  });
+  const { register, handleSubmit } = useForm<Record<string, string>>({ defaultValues: initialValues });
 
   const onSubmit = async (data: Record<string, string>) => {
     setIsSubmitting(true);
     const result = await updateSettings(data);
     setIsSubmitting(false);
-
     if (result.success) {
       toast.success("Settings saved");
       setJustSaved(true);
@@ -70,55 +49,46 @@ export default function SettingsForm({
     }
   };
 
-  const byCategory = initialSettings.reduce<Record<string, Setting[]>>(
-    (acc, s) => {
-      if (!acc[s.category]) acc[s.category] = [];
-      acc[s.category].push(s);
-      return acc;
-    },
-    {},
-  );
+  const byCategory = initialSettings.reduce<Record<string, Setting[]>>((acc, s) => {
+    if (!acc[s.category]) acc[s.category] = [];
+    acc[s.category].push(s);
+    return acc;
+  }, {});
 
-  const inputClass =
-    "w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition";
-  const labelClass =
-    "block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2";
+  const inputStyle: React.CSSProperties = {
+    width: "100%", boxSizing: "border-box",
+    background: "var(--bg2)", border: "1px solid var(--line)",
+    color: "var(--ink)", borderRadius: 10,
+    padding: "11px 16px", font: "400 13px Archivo,sans-serif", outline: "none",
+  };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       {Object.entries(byCategory).map(([category, settings]) => {
-        const meta = CATEGORY_META[category] || {
-          label: category,
-          accent: "cyan" as const,
-        };
-        const accent = ACCENT_COLORS[meta.accent];
-
+        const label = CATEGORY_LABEL[category] || category.charAt(0).toUpperCase() + category.slice(1);
         return (
           <div
             key={category}
-            className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6 transition-all duration-300 hover:border-white/15"
+            style={{ padding: "24px 28px", borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)", display: "flex", flexDirection: "column", gap: 24 }}
           >
             {/* Section header */}
-            <div className="flex items-center gap-3 pb-4 border-b border-white/5">
-              <span
-                className={`w-2 h-2 rounded-full ${accent.dot} shadow-[0_0_8px_currentColor]`}
-              />
-              <h2 className="text-lg font-bold text-white">{meta.label}</h2>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, paddingBottom: 16, borderBottom: "1px solid var(--line)" }}>
+              <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#0E5A3B", flexShrink: 0 }} />
+              <h2 style={{ font: "700 16px Archivo,sans-serif", color: "var(--ink)", margin: 0 }}>{label}</h2>
             </div>
 
             {/* Fields */}
-            <div className="space-y-5">
+            <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               {settings.map((setting) => (
                 <div key={setting.key}>
-                  <label className={labelClass}>
+                  <label style={{ display: "block", font: "600 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.15em", color: "var(--ink2)", marginBottom: 8 }}>
                     {formatLabel(setting.key)}
                   </label>
 
-                  {/* Boolean */}
                   {setting.type === "boolean" ? (
                     <select
                       {...register(setting.key)}
-                      className={`${inputClass} bg-[#0f0f0f] [&>option]:bg-[#0f0f0f] [&>option]:text-white`}
+                      style={{ ...inputStyle }}
                     >
                       <option value="true">Enabled</option>
                       <option value="false">Disabled</option>
@@ -127,33 +97,32 @@ export default function SettingsForm({
                     <input
                       type="number"
                       {...register(setting.key)}
-                      className={`${inputClass} tabular-nums`}
+                      style={{ ...inputStyle, fontVariantNumeric: "tabular-nums" }}
                     />
                   ) : setting.key.includes("color") ? (
-                    <div className="flex gap-3 items-center">
+                    <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
                       <input
                         type="color"
                         {...register(setting.key)}
-                        className="w-12 h-12 rounded-lg cursor-pointer border border-white/10 bg-transparent shrink-0"
+                        style={{ width: 48, height: 48, borderRadius: 10, cursor: "pointer", border: "1px solid var(--line)", background: "transparent", flexShrink: 0 }}
                       />
                       <input
                         {...register(setting.key)}
-                        className={`${inputClass} flex-1 font-mono uppercase`}
+                        style={{ ...inputStyle, flex: 1, fontFamily: "'Courier New',monospace", textTransform: "uppercase" }}
                       />
                     </div>
-                  ) : setting.key.includes("description") ||
-                    setting.key.includes("text") ? (
+                  ) : setting.key.includes("description") || setting.key.includes("text") ? (
                     <textarea
                       {...register(setting.key)}
                       rows={3}
-                      className={`${inputClass} resize-none`}
+                      style={{ ...inputStyle, resize: "none" }}
                     />
                   ) : (
-                    <input {...register(setting.key)} className={inputClass} />
+                    <input {...register(setting.key)} style={inputStyle} />
                   )}
 
                   {setting.description && (
-                    <p className="text-xs text-gray-500 mt-2">
+                    <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
                       {setting.description}
                     </p>
                   )}
@@ -164,39 +133,31 @@ export default function SettingsForm({
         );
       })}
 
-      {/* ============================================================ */}
-      {/* STICKY SAVE BAR */}
-      {/* ============================================================ */}
-      <div className="sticky bottom-4 z-10">
-        <div className="bg-[#0f0f0f]/95 backdrop-blur border border-white/10 rounded-2xl p-4 flex justify-between items-center gap-4 flex-wrap shadow-[0_8px_40px_rgba(0,0,0,0.5)]">
-          <p className="text-xs md:text-sm text-gray-500">
+      {/* Sticky Save Bar */}
+      <div style={{ position: "sticky", bottom: 16, zIndex: 10 }}>
+        <div style={{ background: "var(--bg)", backdropFilter: "blur(12px)", border: "1px solid var(--line)", borderRadius: 18, padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", boxShadow: "0 8px 32px rgba(0,0,0,0.12)" }}>
+          <p style={{ font: "400 13px Archivo,sans-serif", color: "var(--ink2)", margin: 0 }}>
             Changes go live immediately across the storefront.
           </p>
-
           <button
             type="submit"
             disabled={isSubmitting}
-            className={`px-6 py-3 rounded-lg text-xs tracking-[0.2em] font-medium flex items-center gap-2 transition-all duration-300 ${
-              justSaved
-                ? "bg-green-500 text-white"
-                : "bg-white text-black hover:bg-gray-200 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed"
-            }`}
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 8,
+              height: 44, padding: "0 24px", borderRadius: 999,
+              font: "600 11px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.1em",
+              cursor: isSubmitting ? "not-allowed" : "pointer", border: "none",
+              background: justSaved ? "rgba(14,90,59,0.10)" : "var(--ink)",
+              color: justSaved ? "#0E5A3B" : "var(--bg)",
+              opacity: isSubmitting ? 0.7 : 1,
+            }}
           >
             {isSubmitting ? (
-              <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                SAVING...
-              </>
+              <><Loader2 style={{ width: 14, height: 14 }} className="animate-spin" /> Saving...</>
             ) : justSaved ? (
-              <>
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                SAVED
-              </>
+              <><CheckCircle2 style={{ width: 14, height: 14 }} /> Saved</>
             ) : (
-              <>
-                <Save className="w-3.5 h-3.5" />
-                SAVE SETTINGS
-              </>
+              <><Save style={{ width: 14, height: 14 }} /> Save Settings</>
             )}
           </button>
         </div>
@@ -206,8 +167,5 @@ export default function SettingsForm({
 }
 
 function formatLabel(key: string): string {
-  return key
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+  return key.split("_").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 }

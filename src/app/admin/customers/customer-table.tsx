@@ -15,27 +15,15 @@ type Customer = {
   };
 };
 
-export default function CustomerTable({
-  customers,
-}: {
-  customers: Customer[];
-}) {
-  // ============================================================
-  // EMPTY STATE
-  // ============================================================
+export default function CustomerTable({ customers }: { customers: Customer[] }) {
   if (customers.length === 0) {
     return (
-      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-12 text-center">
-        <div className="relative inline-flex mb-6">
-          <div className="absolute inset-0 bg-cyan-500/20 rounded-full blur-2xl" />
-          <div className="relative w-16 h-16 rounded-3xl bg-white/[0.03] border border-white/10 flex items-center justify-center">
-            <Users className="w-7 h-7 text-cyan-400" />
-          </div>
+      <div style={{ padding: "48px 24px", borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)", textAlign: "center" }}>
+        <div style={{ width: 56, height: 56, borderRadius: 16, background: "var(--bg2)", border: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+          <Users style={{ width: 24, height: 24, color: "var(--ink2)" }} />
         </div>
-        <h3 className="text-lg font-bold text-white mb-2">
-          No customers found
-        </h3>
-        <p className="text-sm text-gray-400">
+        <h3 style={{ font: "700 18px Archivo,sans-serif", color: "var(--ink)", margin: "0 0 8px" }}>No customers found</h3>
+        <p style={{ font: "400 13px Archivo,sans-serif", color: "var(--ink2)", margin: 0 }}>
           Customers will appear here once they create accounts.
         </p>
       </div>
@@ -44,127 +32,83 @@ export default function CustomerTable({
 
   return (
     <>
-      {/* ============================================================ */}
-      {/* DESKTOP TABLE */}
-      {/* ============================================================ */}
-      <div className="hidden md:block bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="border-b border-white/5 bg-white/[0.02]">
-              <tr>
-                <Th>Customer</Th>
-                <Th>Contact</Th>
-                <Th>Orders</Th>
-                <Th>Total Spent</Th>
-                <Th>Joined</Th>
-                <Th align="right">Actions</Th>
+      {/* Desktop Table */}
+      <div className="hidden md:block" style={{ borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)", overflow: "hidden" }}>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ background: "var(--bg2)", borderBottom: "1px solid var(--line)" }}>
+                {["Customer", "Contact", "Orders", "Total Spent", "Joined", "Actions"].map((h, i) => (
+                  <th key={h} style={{ padding: "12px 16px", font: "600 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink2)", textAlign: i === 5 ? "right" : "left" }}>
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
-              {customers.map((customer) => {
-                const initials = (customer.full_name || customer.email || "?")
-                  .charAt(0)
-                  .toUpperCase();
-
+            <tbody>
+              {customers.map((customer, idx) => {
+                const initials = (customer.full_name || customer.email || "?").charAt(0).toUpperCase();
                 return (
-                  <tr
-                    key={customer.id}
-                    className="hover:bg-white/[0.02] transition-colors duration-200 group"
-                  >
-                    {/* Customer */}
-                    <td className="p-4">
-                      <div className="flex items-center gap-3">
+                  <tr key={customer.id} style={{ borderBottom: idx < customers.length - 1 ? "1px solid var(--line)" : "none" }}>
+                    <td style={{ padding: "14px 16px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                         {customer.avatar_url ? (
                           <img
                             src={customer.avatar_url}
                             alt={customer.full_name || ""}
-                            className="w-10 h-10 rounded-xl object-cover border border-white/10 shrink-0"
+                            style={{ width: 38, height: 38, borderRadius: 10, objectFit: "cover", border: "1px solid var(--line)", flexShrink: 0 }}
                           />
                         ) : (
-                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 flex items-center justify-center text-sm font-bold text-cyan-300 shrink-0">
+                          <div style={{ width: 38, height: 38, borderRadius: 10, background: "var(--bg2)", border: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "center", font: "700 14px Archivo,sans-serif", color: "var(--ink2)", flexShrink: 0 }}>
                             {initials}
                           </div>
                         )}
-                        <div className="min-w-0">
+                        <div style={{ minWidth: 0 }}>
                           <Link
                             href={`/admin/customers/${customer.id}`}
-                            className="font-medium text-sm text-white hover:underline underline-offset-4 decoration-white/40 transition truncate block"
+                            style={{ font: "500 13px Archivo,sans-serif", color: "var(--ink)", textDecoration: "none", display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
                           >
                             {customer.full_name || "Unnamed"}
                           </Link>
                           {customer.stats.lastOrder && (
-                            <p className="text-xs text-gray-500 mt-0.5">
-                              Last order:{" "}
-                              {new Date(
-                                customer.stats.lastOrder,
-                              ).toLocaleDateString("en-US", {
-                                month: "short",
-                                day: "numeric",
-                                year: "numeric",
-                              })}
+                            <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", margin: "2px 0 0" }}>
+                              Last order: {new Date(customer.stats.lastOrder).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                             </p>
                           )}
                         </div>
                       </div>
                     </td>
-
-                    {/* Contact */}
-                    <td className="p-4">
-                      <div className="space-y-1.5 text-xs">
+                    <td style={{ padding: "14px 16px" }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                         {customer.email && (
-                          <p className="flex items-center gap-1.5 text-gray-400 truncate">
-                            <Mail className="w-3 h-3 text-gray-500 shrink-0" />
+                          <p style={{ display: "flex", alignItems: "center", gap: 6, font: "400 11px Archivo,sans-serif", color: "var(--ink2)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            <Mail style={{ width: 11, height: 11, flexShrink: 0 }} />
                             {customer.email}
                           </p>
                         )}
                         {customer.phone && (
-                          <p className="flex items-center gap-1.5 text-gray-400">
-                            <Phone className="w-3 h-3 text-gray-500 shrink-0" />
+                          <p style={{ display: "flex", alignItems: "center", gap: 6, font: "400 11px Archivo,sans-serif", color: "var(--ink2)", margin: 0 }}>
+                            <Phone style={{ width: 11, height: 11, flexShrink: 0 }} />
                             {customer.phone}
                           </p>
                         )}
                       </div>
                     </td>
-
-                    {/* Orders */}
-                    <td className="p-4">
-                      <span
-                        className={`text-sm font-medium tabular-nums ${
-                          customer.stats.orders > 0
-                            ? "text-white"
-                            : "text-gray-500"
-                        }`}
-                      >
-                        {customer.stats.orders}
-                      </span>
+                    <td style={{ padding: "14px 16px", font: `600 13px Archivo,sans-serif`, color: customer.stats.orders > 0 ? "var(--ink)" : "var(--ink2)", fontVariantNumeric: "tabular-nums" }}>
+                      {customer.stats.orders}
                     </td>
-
-                    {/* Total Spent */}
-                    <td className="p-4">
-                      <span className="text-sm font-semibold text-white tabular-nums">
-                        Tk{customer.stats.spent.toLocaleString()}
-                      </span>
+                    <td style={{ padding: "14px 16px", font: "600 13px Archivo,sans-serif", color: "var(--ink)", fontVariantNumeric: "tabular-nums" }}>
+                      Tk{customer.stats.spent.toLocaleString()}
                     </td>
-
-                    {/* Joined */}
-                    <td className="p-4 text-xs text-gray-500 tabular-nums">
-                      {new Date(customer.created_at).toLocaleDateString(
-                        "en-US",
-                        {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        },
-                      )}
+                    <td style={{ padding: "14px 16px", font: "400 11px Archivo,sans-serif", color: "var(--ink2)", fontVariantNumeric: "tabular-nums" }}>
+                      {new Date(customer.created_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
                     </td>
-
-                    {/* Actions */}
-                    <td className="p-4 text-right">
+                    <td style={{ padding: "14px 16px", textAlign: "right" }}>
                       <Link
                         href={`/admin/customers/${customer.id}`}
-                        className="inline-flex items-center gap-1.5 text-xs border border-white/10 text-gray-400 hover:text-white hover:border-white/25 hover:bg-white/5 px-3 py-1.5 rounded-lg transition-all duration-300"
+                        style={{ display: "inline-flex", alignItems: "center", gap: 6, font: "500 11px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", padding: "7px 14px", borderRadius: 10, background: "var(--bg2)", border: "1px solid var(--line)", color: "var(--ink2)", textDecoration: "none" }}
                       >
-                        <ExternalLink className="w-3 h-3" />
+                        <ExternalLink style={{ width: 12, height: 12 }} />
                         View
                       </Link>
                     </td>
@@ -176,98 +120,73 @@ export default function CustomerTable({
         </div>
       </div>
 
-      {/* ============================================================ */}
-      {/* MOBILE CARDS */}
-      {/* ============================================================ */}
-      <div className="md:hidden space-y-3">
+      {/* Mobile Cards */}
+      <div className="md:hidden" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {customers.map((customer) => {
-          const initials = (customer.full_name || customer.email || "?")
-            .charAt(0)
-            .toUpperCase();
-
+          const initials = (customer.full_name || customer.email || "?").charAt(0).toUpperCase();
           return (
             <Link
               key={customer.id}
               href={`/admin/customers/${customer.id}`}
-              className="block bg-white/[0.03] border border-white/10 rounded-2xl p-4 transition-all duration-300 hover:border-white/25 hover:bg-white/[0.05] group"
+              style={{ display: "block", padding: 16, borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)", textDecoration: "none" }}
             >
-              {/* Header */}
-              <div className="flex items-start gap-3 mb-4">
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 12 }}>
                 {customer.avatar_url ? (
                   <img
                     src={customer.avatar_url}
                     alt={customer.full_name || ""}
-                    className="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0"
+                    style={{ width: 44, height: 44, borderRadius: 12, objectFit: "cover", border: "1px solid var(--line)", flexShrink: 0 }}
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 flex items-center justify-center text-base font-bold text-cyan-300 shrink-0">
+                  <div style={{ width: 44, height: 44, borderRadius: 12, background: "var(--bg2)", border: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "center", font: "700 16px Archivo,sans-serif", color: "var(--ink2)", flexShrink: 0 }}>
                     {initials}
                   </div>
                 )}
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm text-white truncate">
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ font: "500 13px Archivo,sans-serif", color: "var(--ink)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {customer.full_name || "Unnamed"}
                   </p>
                   {customer.stats.lastOrder && (
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      Last order{" "}
-                      {new Date(customer.stats.lastOrder).toLocaleDateString(
-                        "en-US",
-                        { month: "short", day: "numeric" },
-                      )}
+                    <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", margin: "2px 0 0" }}>
+                      Last order {new Date(customer.stats.lastOrder).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                     </p>
                   )}
                 </div>
-                <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-white group-hover:translate-x-1 transition-all duration-300 shrink-0" />
+                <ArrowRight style={{ width: 14, height: 14, color: "var(--ink2)", flexShrink: 0 }} />
               </div>
 
-              {/* Contact */}
-              <div className="space-y-1.5 text-xs mb-4">
+              <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 12 }}>
                 {customer.email && (
-                  <p className="flex items-center gap-1.5 text-gray-400 truncate">
-                    <Mail className="w-3 h-3 text-gray-500 shrink-0" />
+                  <p style={{ display: "flex", alignItems: "center", gap: 6, font: "400 11px Archivo,sans-serif", color: "var(--ink2)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <Mail style={{ width: 11, height: 11, flexShrink: 0 }} />
                     {customer.email}
                   </p>
                 )}
                 {customer.phone && (
-                  <p className="flex items-center gap-1.5 text-gray-400">
-                    <Phone className="w-3 h-3 text-gray-500 shrink-0" />
+                  <p style={{ display: "flex", alignItems: "center", gap: 6, font: "400 11px Archivo,sans-serif", color: "var(--ink2)", margin: 0 }}>
+                    <Phone style={{ width: 11, height: 11, flexShrink: 0 }} />
                     {customer.phone}
                   </p>
                 )}
               </div>
 
-              {/* Stats */}
-              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/5">
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, paddingTop: 12, borderTop: "1px solid var(--line)" }}>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-0.5">
-                    Orders
-                  </p>
-                  <p
-                    className={`text-sm font-semibold tabular-nums ${
-                      customer.stats.orders > 0 ? "text-white" : "text-gray-500"
-                    }`}
-                  >
+                  <p style={{ font: "500 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ink2)", marginBottom: 2 }}>Orders</p>
+                  <p style={{ font: "600 13px Archivo,sans-serif", color: customer.stats.orders > 0 ? "var(--ink)" : "var(--ink2)", fontVariantNumeric: "tabular-nums", margin: 0 }}>
                     {customer.stats.orders}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-0.5">
-                    Spent
-                  </p>
-                  <p className="text-sm font-semibold text-white tabular-nums truncate">
+                  <p style={{ font: "500 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ink2)", marginBottom: 2 }}>Spent</p>
+                  <p style={{ font: "600 13px Archivo,sans-serif", color: "var(--ink)", fontVariantNumeric: "tabular-nums", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     Tk{customer.stats.spent.toLocaleString()}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-0.5">
-                    Joined
-                  </p>
-                  <p className="text-sm font-semibold text-white tabular-nums">
-                    {new Date(customer.created_at).toLocaleDateString("en-US", {
-                      month: "short",
-                      year: "2-digit",
-                    })}
+                  <p style={{ font: "500 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--ink2)", marginBottom: 2 }}>Joined</p>
+                  <p style={{ font: "600 13px Archivo,sans-serif", color: "var(--ink)", fontVariantNumeric: "tabular-nums", margin: 0 }}>
+                    {new Date(customer.created_at).toLocaleDateString("en-US", { month: "short", year: "2-digit" })}
                   </p>
                 </div>
               </div>
@@ -276,24 +195,5 @@ export default function CustomerTable({
         })}
       </div>
     </>
-  );
-}
-
-/* ============================================================ */
-/* Header Cell                                                   */
-/* ============================================================ */
-function Th({
-  children,
-  align = "left",
-}: {
-  children: React.ReactNode;
-  align?: "left" | "right";
-}) {
-  return (
-    <th
-      className={`p-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-500 text-${align}`}
-    >
-      {children}
-    </th>
   );
 }

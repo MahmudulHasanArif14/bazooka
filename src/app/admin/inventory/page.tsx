@@ -1,13 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
-import {
-  Boxes,
-  DollarSign,
-  AlertTriangle,
-  XCircle,
-  Search,
-  Sparkles,
-} from "lucide-react";
+import { Boxes, DollarSign, AlertTriangle, XCircle, Search } from "lucide-react";
 import InventoryTable from "./inventory-table";
 import FadeIn from "@/components/animation/fade-in";
 
@@ -19,7 +12,6 @@ export default async function AdminInventoryPage({
   const supabase = await createClient();
   const { filter, q } = await searchParams;
 
-  // Query 1: variants
   const { data: variants, error: variantError } = await supabase
     .from("product_variants")
     .select(
@@ -28,48 +20,28 @@ export default async function AdminInventoryPage({
     .eq("is_active", true)
     .order("stock_quantity", { ascending: true });
 
-  console.log(
-    "[Inventory] variants fetched:",
-    variants?.length,
-    "error:",
-    variantError?.message,
-  );
-
   if (variantError) {
     return (
-      <div className="bg-[#0a0a0a] min-h-screen text-white p-6 md:p-8">
-        <h1
-          className="text-3xl font-bold mb-4"
-        >
-          Inventory
-        </h1>
-        <div className="bg-red-500/5 border border-red-500/20 p-4 rounded-2xl text-sm text-red-300">
+      <div style={{ padding: "clamp(16px,3vw,32px)" }}>
+        <h1 style={{ font: "800 24px Archivo,sans-serif", color: "var(--ink)", marginBottom: 16 }}>Inventory</h1>
+        <div style={{ padding: 16, borderRadius: 12, background: "rgba(192,57,43,0.08)", border: "1px solid rgba(192,57,43,0.20)", color: "#C0392B", font: "400 13px Archivo,sans-serif" }}>
           Failed to load variants: {variantError.message}
         </div>
       </div>
     );
   }
 
-  // Query 2: products
-  const productIds = Array.from(
-    new Set((variants || []).map((v) => v.product_id)),
-  );
-
+  const productIds = Array.from(new Set((variants || []).map((v) => v.product_id)));
   let products: any[] = [];
   if (productIds.length > 0) {
     const { data: prodData } = await supabase
       .from("products")
       .select("id, name, slug, base_price, is_active, category_id")
       .in("id", productIds);
-
     products = prodData || [];
   }
 
-  // Query 3: categories
-  const categoryIds = Array.from(
-    new Set(products.map((p) => p.category_id).filter(Boolean)),
-  );
-
+  const categoryIds = Array.from(new Set(products.map((p) => p.category_id).filter(Boolean)));
   let categories: any[] = [];
   if (categoryIds.length > 0) {
     const { data: catData } = await supabase
@@ -79,7 +51,6 @@ export default async function AdminInventoryPage({
     categories = catData || [];
   }
 
-  // Join in JS
   const productMap = new Map(products.map((p) => [p.id, p]));
   const categoryMap = new Map(categories.map((c) => [c.id, c]));
 
@@ -88,37 +59,21 @@ export default async function AdminInventoryPage({
       const product = productMap.get(v.product_id);
       if (!product || !product.is_active) return null;
       return {
-        id: v.id,
-        sku: v.sku,
-        color_name: v.color_name,
-        color_hex: v.color_hex,
-        size_name: v.size_name,
-        price: v.price,
-        stock_quantity: v.stock_quantity,
+        id: v.id, sku: v.sku, color_name: v.color_name, color_hex: v.color_hex,
+        size_name: v.size_name, price: v.price, stock_quantity: v.stock_quantity,
         low_stock_threshold: v.low_stock_threshold,
         products: {
-          id: product.id,
-          name: product.name,
-          slug: product.slug,
+          id: product.id, name: product.name, slug: product.slug,
           base_price: product.base_price,
-          categories: product.category_id
-            ? { name: categoryMap.get(product.category_id)?.name || "—" }
-            : null,
+          categories: product.category_id ? { name: categoryMap.get(product.category_id)?.name || "—" } : null,
         },
       };
     })
     .filter(Boolean) as any[];
 
-  console.log("[Inventory] enriched variants:", enriched.length);
-
-  // Filters
   let filtered = enriched;
   if (filter === "low") {
-    filtered = filtered.filter(
-      (v) =>
-        v.stock_quantity > 0 &&
-        v.stock_quantity <= (v.low_stock_threshold || 5),
-    );
+    filtered = filtered.filter((v) => v.stock_quantity > 0 && v.stock_quantity <= (v.low_stock_threshold || 5));
   } else if (filter === "out") {
     filtered = filtered.filter((v) => v.stock_quantity === 0);
   }
@@ -134,207 +89,151 @@ export default async function AdminInventoryPage({
     );
   }
 
-  // Stats
   const totalStock = enriched.reduce((s, v) => s + v.stock_quantity, 0);
-  const lowStockCount = enriched.filter(
-    (v) =>
-      v.stock_quantity > 0 && v.stock_quantity <= (v.low_stock_threshold || 5),
-  ).length;
+  const lowStockCount = enriched.filter((v) => v.stock_quantity > 0 && v.stock_quantity <= (v.low_stock_threshold || 5)).length;
   const outOfStockCount = enriched.filter((v) => v.stock_quantity === 0).length;
-  const totalValue = enriched.reduce(
-    (s, v) => s + v.stock_quantity * (v.price || v.products?.base_price || 0),
-    0,
-  );
+  const totalValue = enriched.reduce((s, v) => s + v.stock_quantity * (v.price || v.products?.base_price || 0), 0);
+
+  const statCards = [
+    { label: "Total Units", value: totalStock.toLocaleString(), icon: Boxes, iconBg: "rgba(14,90,59,0.10)", iconColor: "#0E5A3B" },
+    { label: "Stock Value", value: `Tk${totalValue.toLocaleString()}`, icon: DollarSign, iconBg: "rgba(139,74,50,0.10)", iconColor: "#8B4A32" },
+  ];
 
   return (
-    <div className="bg-[#0a0a0a] min-h-screen text-white relative overflow-hidden">
-      {/* Ambient glows */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-40 left-1/4 w-[500px] h-[500px] rounded-full bg-cyan-500/10 blur-[130px]" />
-        <div className="absolute top-1/2 -right-40 w-[600px] h-[600px] rounded-full bg-blue-500/10 blur-[150px]" />
-      </div>
+    <div style={{ padding: "clamp(16px,3vw,32px)", display: "flex", flexDirection: "column", gap: 20 }}>
+      {/* Header */}
+      <FadeIn y={16}>
+        <div>
+          <p style={{ font: "500 12px Archivo,sans-serif", color: "var(--ink2)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 6 }}>
+            Stock
+          </p>
+          <h1 style={{ font: "800 clamp(20px,2.5vw,28px)/1.1 Archivo,sans-serif", fontStretch: "115%", letterSpacing: "-0.02em", color: "var(--ink)", margin: 0 }}>
+            Inventory
+          </h1>
+          <p style={{ font: "400 13px Archivo,sans-serif", color: "var(--ink2)", marginTop: 4 }}>
+            Manage stock levels across all product variants
+          </p>
+        </div>
+      </FadeIn>
 
-      <div className="relative p-6 md:p-8 space-y-6 md:space-y-8">
-        {/* ============================================================ */}
-        {/* HEADER */}
-        {/* ============================================================ */}
-        <FadeIn y={20}>
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/[0.03] mb-3">
-              <Sparkles className="w-3 h-3 text-cyan-400" />
-              <span className="text-[10px] uppercase tracking-[0.25em] text-gray-400">
-                Stock
-              </span>
+      {/* Stats */}
+      <FadeIn y={16} delay={0.05}>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {statCards.map((s) => {
+            const Icon = s.icon;
+            return (
+              <div key={s.label} style={{ padding: "18px 20px", borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)" }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, background: s.iconBg, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12 }}>
+                  <Icon style={{ width: 16, height: 16, color: s.iconColor }} />
+                </div>
+                <p style={{ font: "800 22px/1 Archivo,sans-serif", fontStretch: "115%", letterSpacing: "-0.03em", color: "var(--ink)", fontVariantNumeric: "tabular-nums", marginBottom: 4 }}>
+                  {s.value}
+                </p>
+                <p style={{ font: "500 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink2)" }}>
+                  {s.label}
+                </p>
+              </div>
+            );
+          })}
+
+          {/* Low Stock */}
+          <Link
+            href="/admin/inventory?filter=low"
+            style={{
+              display: "block", padding: "18px 20px", borderRadius: 18,
+              background: filter === "low" ? "rgba(242,194,50,0.08)" : "var(--bg)",
+              border: `1px solid ${filter === "low" ? "rgba(242,194,50,0.30)" : "var(--line)"}`,
+              textDecoration: "none",
+            }}
+          >
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(242,194,50,0.14)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12 }}>
+              <AlertTriangle style={{ width: 16, height: 16, color: "#B8911A" }} />
             </div>
-            <h1
-              className="text-3xl md:text-4xl font-bold tracking-tight"
-            >
-              Inventory
-            </h1>
-            <p className="text-gray-400 mt-1 text-sm">
-              Manage stock levels across all product variants
+            <p style={{ font: "800 22px/1 Archivo,sans-serif", fontStretch: "115%", letterSpacing: "-0.03em", color: "#B8911A", fontVariantNumeric: "tabular-nums", marginBottom: 4 }}>
+              {lowStockCount}
             </p>
-          </div>
-        </FadeIn>
+            <p style={{ font: "500 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink2)" }}>
+              Low Stock
+            </p>
+          </Link>
 
-        {/* ============================================================ */}
-        {/* STATS */}
-        {/* ============================================================ */}
-        <FadeIn y={20} delay={0.1}>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            {/* Total Units */}
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 transition-all duration-300 hover:border-white/25 hover:bg-white/[0.05] relative overflow-hidden group">
-              <div className="absolute -top-12 -right-12 w-24 h-24 rounded-full bg-cyan-500/10 blur-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="relative">
-                <div className="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110">
-                  <Boxes className="w-4 h-4 text-cyan-400" />
-                </div>
-                <p className="text-2xl font-bold text-white tabular-nums">
-                  {totalStock.toLocaleString()}
-                </p>
-                <p className="text-[10px] text-gray-500 uppercase tracking-[0.2em] mt-1.5">
-                  Total Units
-                </p>
-              </div>
+          {/* Out of Stock */}
+          <Link
+            href="/admin/inventory?filter=out"
+            style={{
+              display: "block", padding: "18px 20px", borderRadius: 18,
+              background: filter === "out" ? "rgba(192,57,43,0.06)" : "var(--bg)",
+              border: `1px solid ${filter === "out" ? "rgba(192,57,43,0.25)" : "var(--line)"}`,
+              textDecoration: "none",
+            }}
+          >
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(192,57,43,0.08)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 12 }}>
+              <XCircle style={{ width: 16, height: 16, color: "#C0392B" }} />
             </div>
+            <p style={{ font: "800 22px/1 Archivo,sans-serif", fontStretch: "115%", letterSpacing: "-0.03em", color: "#C0392B", fontVariantNumeric: "tabular-nums", marginBottom: 4 }}>
+              {outOfStockCount}
+            </p>
+            <p style={{ font: "500 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink2)" }}>
+              Out of Stock
+            </p>
+          </Link>
+        </div>
+      </FadeIn>
 
-            {/* Stock Value */}
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 transition-all duration-300 hover:border-white/25 hover:bg-white/[0.05] relative overflow-hidden group">
-              <div className="absolute -top-12 -right-12 w-24 h-24 rounded-full bg-blue-500/10 blur-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="relative">
-                <div className="w-9 h-9 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110">
-                  <DollarSign className="w-4 h-4 text-blue-400" />
-                </div>
-                <p className="text-2xl font-bold text-white tabular-nums">
-                  Tk{totalValue.toLocaleString()}
-                </p>
-                <p className="text-[10px] text-gray-500 uppercase tracking-[0.2em] mt-1.5">
-                  Stock Value
-                </p>
-              </div>
-            </div>
-
-            {/* Low Stock */}
-            <Link
-              href="/admin/inventory?filter=low"
-              className={`rounded-2xl p-5 transition-all duration-300 relative overflow-hidden group ${
-                filter === "low"
-                  ? "bg-yellow-500/10 border border-yellow-500/30"
-                  : "bg-white/[0.03] border border-white/10 hover:border-yellow-500/30 hover:bg-white/[0.05]"
-              }`}
-            >
-              <div className="absolute -top-12 -right-12 w-24 h-24 rounded-full bg-yellow-500/10 blur-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="relative">
-                <div
-                  className={`w-9 h-9 rounded-lg border flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110 ${
-                    filter === "low"
-                      ? "bg-yellow-500/20 border-yellow-500/40"
-                      : "bg-yellow-500/10 border-yellow-500/20"
-                  }`}
-                >
-                  <AlertTriangle className="w-4 h-4 text-yellow-400" />
-                </div>
-                <p className="text-2xl font-bold text-yellow-300 tabular-nums">
-                  {lowStockCount}
-                </p>
-                <p className="text-[10px] text-gray-500 uppercase tracking-[0.2em] mt-1.5">
-                  Low Stock
-                </p>
-              </div>
-            </Link>
-
-            {/* Out of Stock */}
-            <Link
-              href="/admin/inventory?filter=out"
-              className={`rounded-2xl p-5 transition-all duration-300 relative overflow-hidden group ${
-                filter === "out"
-                  ? "bg-red-500/10 border border-red-500/30"
-                  : "bg-white/[0.03] border border-white/10 hover:border-red-500/30 hover:bg-white/[0.05]"
-              }`}
-            >
-              <div className="absolute -top-12 -right-12 w-24 h-24 rounded-full bg-red-500/10 blur-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="relative">
-                <div
-                  className={`w-9 h-9 rounded-lg border flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110 ${
-                    filter === "out"
-                      ? "bg-red-500/20 border-red-500/40"
-                      : "bg-red-500/10 border-red-500/20"
-                  }`}
-                >
-                  <XCircle className="w-4 h-4 text-red-400" />
-                </div>
-                <p className="text-2xl font-bold text-red-300 tabular-nums">
-                  {outOfStockCount}
-                </p>
-                <p className="text-[10px] text-gray-500 uppercase tracking-[0.2em] mt-1.5">
-                  Out of Stock
-                </p>
-              </div>
-            </Link>
+      {/* Filters + Search */}
+      <FadeIn y={16} delay={0.1}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }} className="lg:flex-row lg:items-center">
+          {/* Filter pills */}
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {[
+              { href: "/admin/inventory", label: `All (${enriched.length})`, active: !filter },
+              { href: "/admin/inventory?filter=low", label: `Low (${lowStockCount})`, active: filter === "low" },
+              { href: "/admin/inventory?filter=out", label: `Out (${outOfStockCount})`, active: filter === "out" },
+            ].map((pill) => (
+              <Link
+                key={pill.href}
+                href={pill.href}
+                style={{
+                  padding: "7px 14px", borderRadius: 10,
+                  font: "500 11px Archivo,sans-serif",
+                  textTransform: "uppercase", letterSpacing: "0.08em",
+                  textDecoration: "none",
+                  background: pill.active ? "var(--ink)" : "var(--bg)",
+                  color: pill.active ? "var(--bg)" : "var(--ink2)",
+                  border: `1px solid ${pill.active ? "transparent" : "var(--line)"}`,
+                }}
+              >
+                {pill.label}
+              </Link>
+            ))}
           </div>
-        </FadeIn>
 
-        {/* ============================================================ */}
-        {/* FILTERS + SEARCH */}
-        {/* ============================================================ */}
-        <FadeIn y={20} delay={0.15}>
-          <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center">
-            {/* Filter pills */}
-            <div className="flex gap-2 flex-wrap">
-              <Link
-                href="/admin/inventory"
-                className={`px-4 py-2 rounded-lg text-xs font-medium tracking-wider transition-all duration-300 ${
-                  !filter
-                    ? "bg-white text-black"
-                    : "bg-white/[0.03] border border-white/10 text-gray-300 hover:border-white/25 hover:bg-white/[0.05]"
-                }`}
-              >
-                All ({enriched.length})
-              </Link>
-              <Link
-                href="/admin/inventory?filter=low"
-                className={`px-4 py-2 rounded-lg text-xs font-medium tracking-wider transition-all duration-300 ${
-                  filter === "low"
-                    ? "bg-yellow-500/20 text-yellow-300 border border-yellow-500/30"
-                    : "bg-white/[0.03] border border-white/10 text-gray-300 hover:border-yellow-500/30 hover:bg-white/[0.05]"
-                }`}
-              >
-                Low ({lowStockCount})
-              </Link>
-              <Link
-                href="/admin/inventory?filter=out"
-                className={`px-4 py-2 rounded-lg text-xs font-medium tracking-wider transition-all duration-300 ${
-                  filter === "out"
-                    ? "bg-red-500/20 text-red-300 border border-red-500/30"
-                    : "bg-white/[0.03] border border-white/10 text-gray-300 hover:border-red-500/30 hover:bg-white/[0.05]"
-                }`}
-              >
-                Out ({outOfStockCount})
-              </Link>
+          {/* Search */}
+          <form method="GET" style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ position: "relative" }}>
+              <Search style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", width: 14, height: 14, color: "var(--ink2)", pointerEvents: "none" }} />
+              <input
+                name="q"
+                defaultValue={q}
+                placeholder="Search by product, SKU, or color..."
+                style={{
+                  width: "100%", boxSizing: "border-box",
+                  background: "var(--bg)", border: "1px solid var(--line)",
+                  color: "var(--ink)", borderRadius: 12,
+                  paddingLeft: 40, paddingRight: 16, paddingTop: 11, paddingBottom: 11,
+                  font: "400 13px Archivo,sans-serif",
+                  outline: "none",
+                }}
+              />
             </div>
+          </form>
+        </div>
+      </FadeIn>
 
-            {/* Search */}
-            <form method="GET" className="flex-1 min-w-0">
-              <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
-                <input
-                  name="q"
-                  defaultValue={q}
-                  placeholder="Search by product, SKU, or color..."
-                  className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition"
-                />
-              </div>
-            </form>
-          </div>
-        </FadeIn>
-
-        {/* ============================================================ */}
-        {/* TABLE */}
-        {/* ============================================================ */}
-        <FadeIn y={20} delay={0.2}>
-          <InventoryTable variants={filtered} />
-        </FadeIn>
-      </div>
+      {/* Table */}
+      <FadeIn y={16} delay={0.15}>
+        <InventoryTable variants={filtered} />
+      </FadeIn>
     </div>
   );
 }
