@@ -32,7 +32,6 @@ export default function ImageUploader({
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    // Client-side validation
     const validFiles: File[] = [];
     for (const file of Array.from(files)) {
       const allowed = ["image/jpeg", "image/png", "image/webp"];
@@ -97,19 +96,26 @@ export default function ImageUploader({
 
   return (
     <div className="space-y-4">
-      {/* ============================================================ */}
       {/* UPLOAD CONTROLS */}
-      {/* ============================================================ */}
       {availableColors.length > 0 && (
-        <div className="flex items-center gap-3 flex-wrap">
-          <label className="flex items-center gap-2 text-xs">
-            <span className="text-gray-500 uppercase tracking-wider">
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, font: "400 11px Archivo,sans-serif" }}>
+            <span style={{ font: "600 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.2em", color: "var(--ink2)" }}>
               Tag new uploads as:
             </span>
             <select
               value={uploadColor}
               onChange={(e) => setUploadColor(e.target.value)}
-              className="bg-white/5 border border-white/10 text-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition bg-[#0f0f0f] cursor-pointer"
+              style={{
+                background: "var(--bg2)",
+                border: "1px solid var(--line)",
+                color: "var(--ink)",
+                borderRadius: 8,
+                padding: "5px 10px",
+                font: "400 11px Archivo,sans-serif",
+                outline: "none",
+                cursor: "pointer",
+              }}
             >
               <option value="">All colors (default)</option>
               {availableColors.map((c) => (
@@ -122,14 +128,19 @@ export default function ImageUploader({
         </div>
       )}
 
-      {/* ============================================================ */}
       {/* IMAGE GRID */}
-      {/* ============================================================ */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
         {images.map((img, i) => (
           <div
             key={img.id || i}
-            className="relative rounded-xl overflow-hidden border border-white/10 group bg-white/5"
+            style={{
+              position: "relative",
+              borderRadius: 12,
+              overflow: "hidden",
+              border: "1px solid var(--line)",
+              background: "var(--bg2)",
+            }}
+            className="group"
           >
             {/* Image */}
             <div className="relative aspect-square">
@@ -144,38 +155,94 @@ export default function ImageUploader({
 
             {/* Primary badge */}
             {img.is_primary && (
-              <span className="absolute top-2 left-2 z-10 inline-flex items-center gap-1 bg-white text-black text-[10px] px-2 py-0.5 rounded-full font-semibold tracking-wider">
-                <Star className="w-2.5 h-2.5 fill-current" />
+              <span
+                style={{
+                  position: "absolute",
+                  top: 8,
+                  left: 8,
+                  zIndex: 10,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  background: "var(--bg)",
+                  border: "1px solid var(--line)",
+                  color: "var(--ink)",
+                  font: "600 10px Archivo,sans-serif",
+                  padding: "2px 8px",
+                  borderRadius: 999,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.08em",
+                }}
+              >
+                <Star style={{ width: 10, height: 10 }} className="fill-current" />
                 PRIMARY
               </span>
             )}
 
-            {/* Color tag badge (visible when not hovering) */}
+            {/* Color tag badge */}
             {img.color_name && (
-              <span className="absolute top-2 right-2 z-10 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-white border border-white/20 font-medium group-hover:opacity-0 transition-opacity duration-300">
+              <span
+                style={{
+                  position: "absolute",
+                  top: 8,
+                  right: 8,
+                  zIndex: 10,
+                  font: "600 10px Archivo,sans-serif",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.08em",
+                  padding: "2px 8px",
+                  borderRadius: 999,
+                  background: "rgba(13,43,32,0.08)",
+                  color: "var(--ink2)",
+                  border: "1px solid var(--line)",
+                }}
+                className="group-hover:opacity-0 transition-opacity duration-300"
+              >
                 {img.color_name}
               </span>
             )}
 
             {/* Hover overlay */}
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2">
+            <div className="absolute inset-0 bg-black/50 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2">
               <button
                 type="button"
                 onClick={() => setPrimary(i)}
-                className="w-9 h-9 rounded-full bg-white flex items-center justify-center hover:bg-yellow-100 transition-all duration-300 hover:scale-110"
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: "50%",
+                  background: "var(--bg)",
+                  border: "1px solid var(--line)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                }}
                 title="Set as primary"
                 aria-label="Set as primary"
+                className="hover:scale-110 transition-transform"
               >
-                <Star className="w-4 h-4" />
+                <Star style={{ width: 15, height: 15, color: "var(--ink2)" }} />
               </button>
               <button
                 type="button"
                 onClick={() => removeImage(i)}
-                className="w-9 h-9 rounded-full bg-white flex items-center justify-center hover:bg-red-100 transition-all duration-300 hover:scale-110"
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: "50%",
+                  background: "var(--bg)",
+                  border: "1px solid rgba(192,57,43,0.30)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                }}
                 title="Remove"
                 aria-label="Remove image"
+                className="hover:scale-110 transition-transform"
               >
-                <X className="w-4 h-4 text-red-600" />
+                <X style={{ width: 15, height: 15, color: "#C0392B" }} />
               </button>
             </div>
 
@@ -184,7 +251,16 @@ export default function ImageUploader({
               <select
                 value={img.color_name || ""}
                 onChange={(e) => updateImageColor(i, e.target.value)}
-                className="w-full text-[10px] px-2 py-1.5 border-t border-white/10 bg-[#0f0f0f] text-gray-300 cursor-pointer focus:outline-none focus:bg-white/5 transition"
+                style={{
+                  width: "100%",
+                  font: "400 10px Archivo,sans-serif",
+                  padding: "6px 8px",
+                  borderTop: "1px solid var(--line)",
+                  background: "var(--bg2)",
+                  color: "var(--ink2)",
+                  cursor: "pointer",
+                  outline: "none",
+                }}
                 title="Tag this image to a color"
               >
                 <option value="">All colors</option>
@@ -199,7 +275,18 @@ export default function ImageUploader({
         ))}
 
         {/* Upload button */}
-        <label className="aspect-square border-2 border-dashed border-white/10 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-cyan-500/40 hover:bg-cyan-500/5 transition-all duration-300 group">
+        <label
+          style={{
+            border: "2px dashed var(--line)",
+            borderRadius: 12,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: uploading ? "not-allowed" : "pointer",
+          }}
+          className="aspect-square hover:opacity-70 transition-opacity group"
+        >
           <input
             type="file"
             multiple
@@ -211,17 +298,30 @@ export default function ImageUploader({
           />
           {uploading ? (
             <>
-              <Loader2 className="w-5 h-5 text-cyan-400 animate-spin mb-1.5" />
-              <span className="text-[10px] uppercase tracking-wider text-cyan-300 font-medium">
+              <Loader2 style={{ width: 20, height: 20, color: "var(--ink2)", marginBottom: 6 }} className="animate-spin" />
+              <span style={{ font: "600 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.2em", color: "var(--ink2)" }}>
                 Uploading...
               </span>
             </>
           ) : (
             <>
-              <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center mb-2 transition-transform duration-300 group-hover:scale-110">
-                <Upload className="w-4 h-4 text-gray-400 group-hover:text-cyan-400 transition" />
+              <div
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 10,
+                  background: "var(--bg2)",
+                  border: "1px solid var(--line)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: 8,
+                }}
+                className="transition-transform group-hover:scale-110"
+              >
+                <Upload style={{ width: 16, height: 16, color: "var(--ink2)" }} />
               </div>
-              <span className="text-[10px] uppercase tracking-wider text-gray-500 group-hover:text-white transition">
+              <span style={{ font: "600 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.2em", color: "var(--ink2)" }}>
                 Add Image
               </span>
             </>
@@ -229,13 +329,23 @@ export default function ImageUploader({
         </label>
       </div>
 
-      {/* ============================================================ */}
       {/* HELP TEXT */}
-      {/* ============================================================ */}
-      <div className="flex items-start gap-2 text-xs text-gray-500 bg-white/[0.02] border border-white/10 rounded-lg p-3">
-        <ImageIcon className="w-3.5 h-3.5 shrink-0 mt-0.5 text-gray-600" />
-        <p className="leading-relaxed">
-          <span className="text-gray-400">JPG, PNG, or WEBP</span> · Max 5MB
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-start",
+          gap: 8,
+          font: "400 11px Archivo,sans-serif",
+          color: "var(--ink2)",
+          background: "var(--bg2)",
+          border: "1px solid var(--line)",
+          borderRadius: 10,
+          padding: "10px 12px",
+        }}
+      >
+        <ImageIcon style={{ width: 14, height: 14, flexShrink: 0, marginTop: 1, color: "var(--ink2)" }} />
+        <p style={{ lineHeight: 1.5, margin: 0 }}>
+          <span style={{ color: "var(--ink)" }}>JPG, PNG, or WEBP</span> · Max 5MB
           each · Tag an image to a color to show it only when that color is
           selected on the storefront.
         </p>

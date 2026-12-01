@@ -11,7 +11,6 @@ import {
   Loader2,
   Percent,
   DollarSign,
-  Tag,
 } from "lucide-react";
 
 type CouponFormData = {
@@ -25,6 +24,33 @@ type CouponFormData = {
   starts_at: string;
   expires_at: string | null;
   is_active: boolean;
+};
+
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  background: "var(--bg2)",
+  border: "1px solid var(--line)",
+  color: "var(--ink)",
+  borderRadius: 10,
+  padding: "10px 16px",
+  font: "400 13px Archivo,sans-serif",
+  outline: "none",
+};
+
+const labelStyle: React.CSSProperties = {
+  font: "600 10px Archivo,sans-serif",
+  textTransform: "uppercase",
+  letterSpacing: "0.25em",
+  color: "var(--ink2)",
+  marginBottom: 8,
+  display: "block",
+};
+
+const cardStyle: React.CSSProperties = {
+  background: "var(--bg)",
+  border: "1px solid var(--line)",
+  borderRadius: 18,
+  padding: "24px 28px",
 };
 
 export default function CouponForm({ initialData }: { initialData?: any }) {
@@ -83,86 +109,111 @@ export default function CouponForm({ initialData }: { initialData?: any }) {
     }
   };
 
-  const inputClass =
-    "w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition";
-  const labelClass =
-    "block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2";
-
   return (
     <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl">
-      {/* ============================================================ */}
       {/* COUPON DETAILS */}
-      {/* ============================================================ */}
-      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6">
-        <div className="flex items-center gap-3 pb-4 border-b border-white/5">
-          <div className="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
-            <Ticket className="w-4 h-4 text-cyan-400" />
+      <div style={{ ...cardStyle }} className="space-y-6">
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            paddingBottom: 16,
+            borderBottom: "1px solid var(--line)",
+          }}
+        >
+          <div
+            style={{
+              width: 36,
+              height: 36,
+              flexShrink: 0,
+              borderRadius: 10,
+              background: "var(--bg2)",
+              border: "1px solid var(--line)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Ticket style={{ width: 16, height: 16, color: "var(--ink2)" }} />
           </div>
-          <h2 className="text-lg font-bold text-white">Coupon Details</h2>
+          <h2 style={{ font: "700 18px Archivo,sans-serif", color: "var(--ink)", margin: 0 }}>
+            Coupon Details
+          </h2>
         </div>
 
         {/* Code */}
         <div>
-          <label className={labelClass}>
-            Code <span className="text-red-400">*</span>
+          <label style={labelStyle}>
+            Code <span style={{ color: "#C0392B" }}>*</span>
           </label>
           <input
             value={formData.code}
             onChange={(e) => update("code", e.target.value.toUpperCase())}
             placeholder="SAVE10"
             required
-            className={`${inputClass} font-mono tracking-wider uppercase`}
+            style={{ ...inputStyle, fontFamily: "'Courier New',monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}
           />
-          <p className="text-xs text-gray-500 mt-1.5">
+          <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
             Customers will enter this at checkout
           </p>
         </div>
 
         {/* Description */}
         <div>
-          <label className={labelClass}>Description</label>
+          <label style={labelStyle}>Description</label>
           <input
             value={formData.description}
             onChange={(e) => update("description", e.target.value)}
             placeholder="10% off first order"
-            className={inputClass}
+            style={inputStyle}
           />
         </div>
 
         {/* Type + Value */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className={labelClass}>Type</label>
-            <div className="grid grid-cols-2 gap-2 p-1 bg-white/[0.03] border border-white/10 rounded-xl">
+            <label style={labelStyle}>Type</label>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: 8,
+                padding: 4,
+                background: "var(--bg2)",
+                border: "1px solid var(--line)",
+                borderRadius: 12,
+              }}
+            >
               <button
                 type="button"
                 onClick={() => update("type", "percentage")}
-                className={`py-2.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all duration-300 ${
+                style={
                   formData.type === "percentage"
-                    ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
-                    : "text-gray-400 hover:text-white hover:bg-white/5 border border-transparent"
-                }`}
+                    ? { padding: "10px 0", borderRadius: 8, font: "600 11px Archivo,sans-serif", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "rgba(14,90,59,0.10)", color: "#0E5A3B", border: "1px solid rgba(14,90,59,0.20)", cursor: "pointer" }
+                    : { padding: "10px 0", borderRadius: 8, font: "400 11px Archivo,sans-serif", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "transparent", color: "var(--ink2)", border: "1px solid transparent", cursor: "pointer" }
+                }
               >
-                <Percent className="w-3.5 h-3.5" />%
+                <Percent style={{ width: 14, height: 14 }} />%
               </button>
               <button
                 type="button"
                 onClick={() => update("type", "fixed")}
-                className={`py-2.5 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all duration-300 ${
+                style={
                   formData.type === "fixed"
-                    ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
-                    : "text-gray-400 hover:text-white hover:bg-white/5 border border-transparent"
-                }`}
+                    ? { padding: "10px 0", borderRadius: 8, font: "600 11px Archivo,sans-serif", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "rgba(14,90,59,0.10)", color: "#0E5A3B", border: "1px solid rgba(14,90,59,0.20)", cursor: "pointer" }
+                    : { padding: "10px 0", borderRadius: 8, font: "400 11px Archivo,sans-serif", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: "transparent", color: "var(--ink2)", border: "1px solid transparent", cursor: "pointer" }
+                }
               >
-                <DollarSign className="w-3.5 h-3.5" />
+                <DollarSign style={{ width: 14, height: 14 }} />
                 Tk
               </button>
             </div>
           </div>
 
           <div>
-            <label className={labelClass}>
-              Discount Value <span className="text-red-400">*</span>
+            <label style={labelStyle}>
+              Discount Value <span style={{ color: "#C0392B" }}>*</span>
             </label>
             <input
               type="number"
@@ -170,7 +221,8 @@ export default function CouponForm({ initialData }: { initialData?: any }) {
               value={formData.value}
               onChange={(e) => update("value", Number(e.target.value))}
               required
-              className={`${inputClass} tabular-nums`}
+              style={inputStyle}
+              className="tabular-nums"
             />
           </div>
         </div>
@@ -178,22 +230,23 @@ export default function CouponForm({ initialData }: { initialData?: any }) {
         {/* Min order + Max discount */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className={labelClass}>Minimum Order (Tk)</label>
+            <label style={labelStyle}>Minimum Order (Tk)</label>
             <input
               type="number"
               value={formData.minimum_order_amount}
               onChange={(e) =>
                 update("minimum_order_amount", Number(e.target.value))
               }
-              className={`${inputClass} tabular-nums`}
+              style={inputStyle}
+              className="tabular-nums"
             />
-            <p className="text-xs text-gray-500 mt-1.5">
+            <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
               Set to 0 for no minimum
             </p>
           </div>
 
           <div>
-            <label className={labelClass}>Max Discount (Tk)</label>
+            <label style={labelStyle}>Max Discount (Tk)</label>
             <input
               type="number"
               value={formData.maximum_discount || ""}
@@ -204,31 +257,50 @@ export default function CouponForm({ initialData }: { initialData?: any }) {
                 )
               }
               placeholder="Unlimited"
-              className={`${inputClass} tabular-nums`}
+              style={inputStyle}
+              className="tabular-nums"
             />
-            <p className="text-xs text-gray-500 mt-1.5">
+            <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
               Cap for % based discounts
             </p>
           </div>
         </div>
       </div>
 
-      {/* ============================================================ */}
       {/* SCHEDULE & LIMITS */}
-      {/* ============================================================ */}
-      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6">
-        <div className="flex items-center gap-3 pb-4 border-b border-white/5">
-          <div className="w-9 h-9 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-            <Calendar className="w-4 h-4 text-blue-400" />
+      <div style={{ ...cardStyle }} className="space-y-6">
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            paddingBottom: 16,
+            borderBottom: "1px solid var(--line)",
+          }}
+        >
+          <div
+            style={{
+              width: 36,
+              height: 36,
+              flexShrink: 0,
+              borderRadius: 10,
+              background: "var(--bg2)",
+              border: "1px solid var(--line)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Calendar style={{ width: 16, height: 16, color: "var(--ink2)" }} />
           </div>
-          <h2 className="text-lg font-bold text-white">
+          <h2 style={{ font: "700 18px Archivo,sans-serif", color: "var(--ink)", margin: 0 }}>
             Schedule &amp; Limits
           </h2>
         </div>
 
         {/* Usage limit */}
         <div>
-          <label className={labelClass}>Total Usage Limit</label>
+          <label style={labelStyle}>Total Usage Limit</label>
           <input
             type="number"
             value={formData.usage_limit || ""}
@@ -239,9 +311,10 @@ export default function CouponForm({ initialData }: { initialData?: any }) {
               )
             }
             placeholder="Unlimited"
-            className={`${inputClass} tabular-nums`}
+            style={inputStyle}
+            className="tabular-nums"
           />
-          <p className="text-xs text-gray-500 mt-1.5">
+          <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
             Maximum times this coupon can be used
           </p>
         </div>
@@ -249,69 +322,78 @@ export default function CouponForm({ initialData }: { initialData?: any }) {
         {/* Dates */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className={labelClass}>Starts At</label>
+            <label style={labelStyle}>Starts At</label>
             <input
               type="datetime-local"
               value={formData.starts_at}
               onChange={(e) => update("starts_at", e.target.value)}
-              className={`${inputClass} [color-scheme:dark]`}
+              style={inputStyle}
             />
           </div>
 
           <div>
-            <label className={labelClass}>Expires At</label>
+            <label style={labelStyle}>Expires At</label>
             <input
               type="datetime-local"
               value={formData.expires_at || ""}
               onChange={(e) => update("expires_at", e.target.value || null)}
-              className={`${inputClass} [color-scheme:dark]`}
+              style={inputStyle}
             />
-            <p className="text-xs text-gray-500 mt-1.5">
+            <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
               Leave empty for no expiry
             </p>
           </div>
         </div>
       </div>
 
-      {/* ============================================================ */}
       {/* ACTIVE TOGGLE */}
-      {/* ============================================================ */}
-      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 md:p-8">
-        <label className="flex items-start gap-3 cursor-pointer group">
+      <div style={cardStyle}>
+        <label style={{ display: "flex", alignItems: "flex-start", gap: 12, cursor: "pointer" }}>
           <input
             type="checkbox"
             checked={formData.is_active}
             onChange={(e) => update("is_active", e.target.checked)}
-            className="w-4 h-4 mt-0.5 rounded accent-cyan-500"
+            className="w-4 h-4 mt-0.5 rounded"
           />
           <div>
-            <p className="text-sm text-white font-medium group-hover:text-cyan-300 transition">
-              Active
-            </p>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p style={{ font: "500 13px Archivo,sans-serif", color: "var(--ink)", margin: 0 }}>Active</p>
+            <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 2 }}>
               Visible and usable at checkout
             </p>
           </div>
         </label>
       </div>
 
-      {/* ============================================================ */}
       {/* SUBMIT */}
-      {/* ============================================================ */}
-      <div className="flex gap-3 flex-wrap">
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 bg-white text-black px-6 py-3.5 rounded-lg text-xs tracking-[0.2em] font-medium hover:bg-gray-200 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed transition-all duration-300"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            background: "var(--ink)",
+            color: "var(--bg)",
+            font: "600 11px Archivo,sans-serif",
+            textTransform: "uppercase",
+            letterSpacing: "0.1em",
+            padding: "0 20px",
+            height: 44,
+            borderRadius: 999,
+            border: "none",
+            cursor: isSubmitting ? "not-allowed" : "pointer",
+            opacity: isSubmitting ? 0.5 : 1,
+          }}
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 style={{ width: 14, height: 14 }} className="animate-spin" />
               SAVING...
             </>
           ) : (
             <>
-              <Save className="w-3.5 h-3.5" />
+              <Save style={{ width: 14, height: 14 }} />
               {isEdit ? "UPDATE COUPON" : "CREATE COUPON"}
             </>
           )}
@@ -321,7 +403,19 @@ export default function CouponForm({ initialData }: { initialData?: any }) {
           type="button"
           onClick={() => router.push("/admin/coupons")}
           disabled={isSubmitting}
-          className="border border-white/10 text-gray-300 px-6 py-3.5 rounded-lg text-xs tracking-[0.2em] font-medium hover:bg-white/5 disabled:opacity-50 transition-all duration-300"
+          style={{
+            font: "600 11px Archivo,sans-serif",
+            textTransform: "uppercase",
+            letterSpacing: "0.1em",
+            padding: "0 20px",
+            height: 44,
+            borderRadius: 999,
+            background: "transparent",
+            border: "1px solid var(--line)",
+            color: "var(--ink2)",
+            cursor: isSubmitting ? "not-allowed" : "pointer",
+            opacity: isSubmitting ? 0.5 : 1,
+          }}
         >
           CANCEL
         </button>

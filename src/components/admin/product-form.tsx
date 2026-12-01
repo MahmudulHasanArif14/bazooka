@@ -60,6 +60,35 @@ type ImageInput = {
   color_name?: string | null;
 };
 
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  background: "var(--bg2)",
+  border: "1px solid var(--line)",
+  color: "var(--ink)",
+  borderRadius: 10,
+  padding: "10px 16px",
+  font: "400 13px Archivo,sans-serif",
+  outline: "none",
+};
+
+const labelStyle: React.CSSProperties = {
+  font: "600 10px Archivo,sans-serif",
+  textTransform: "uppercase",
+  letterSpacing: "0.25em",
+  color: "var(--ink2)",
+  marginBottom: 8,
+  display: "block",
+};
+
+const smallLabelStyle: React.CSSProperties = {
+  font: "600 10px Archivo,sans-serif",
+  textTransform: "uppercase",
+  letterSpacing: "0.2em",
+  color: "var(--ink2)",
+  marginBottom: 6,
+  display: "block",
+};
+
 export default function ProductForm({
   categories,
   initialData,
@@ -102,7 +131,6 @@ export default function ProductForm({
     ],
   );
 
-  // ⭐ Bulk generator state
   const [bulkColors, setBulkColors] = useState<{ name: string; hex: string }[]>(
     [{ name: "", hex: "#000000" }],
   );
@@ -137,40 +165,29 @@ export default function ProductForm({
     },
   });
 
-  // ⭐ Bulk generate variants — APPENDS to existing, skips duplicates
   const generateVariants = () => {
-    // Validate
     const validColors = bulkColors.filter((c) => c.name.trim());
     const validModels = bulkModels.filter((m) => m.trim());
 
-    if (validColors.length === 0) {
-      return toast.error("Add at least one color");
-    }
-    if (validModels.length === 0) {
-      return toast.error("Add at least one model");
-    }
+    if (validColors.length === 0) return toast.error("Add at least one color");
+    if (validModels.length === 0) return toast.error("Add at least one model");
 
     const baseSku = (watch("sku") || "PROD").trim().toUpperCase();
     const newVariants: Variant[] = [];
     const skipped: string[] = [];
 
-    // Build a lookup of existing variants by "color|model" to skip duplicates
     const existingKeys = new Set(
       variants.map(
         (v) =>
-          `${(v.color_name || "").trim().toLowerCase()}|${(v.size_name || "")
-            .trim()
-            .toLowerCase()}`,
+          `${(v.color_name || "").trim().toLowerCase()}|${(v.size_name || "").trim().toLowerCase()}`,
       ),
     );
 
-    // Build a lookup of existing SKUs to prevent collisions
     const existingSkus = new Set(
       variants.map((v) => v.sku.trim().toUpperCase()).filter(Boolean),
     );
 
     for (const color of validColors) {
-      // Build color code from initials of each word
       const colorCode = color.name
         .trim()
         .split(/\s+/)
@@ -179,24 +196,14 @@ export default function ProductForm({
         .toUpperCase();
 
       for (const model of validModels) {
-        // Build model code from the model name
-        const modelCode = model
-          .trim()
-          .replace(/\s+/g, "")
-          .toUpperCase()
-          .slice(0, 10);
+        const modelCode = model.trim().replace(/\s+/g, "").toUpperCase().slice(0, 10);
+        const key = `${color.name.trim().toLowerCase()}|${model.trim().toLowerCase()}`;
 
-        const key = `${color.name.trim().toLowerCase()}|${model
-          .trim()
-          .toLowerCase()}`;
-
-        // ⭐ Skip if a variant with this color+model already exists
         if (existingKeys.has(key)) {
           skipped.push(`${color.name} / ${model}`);
           continue;
         }
 
-        // Build the SKU and make it unique if needed
         let sku = `${baseSku}-${colorCode}-${modelCode}`;
         let counter = 1;
         while (existingSkus.has(sku)) {
@@ -220,7 +227,6 @@ export default function ProductForm({
       }
     }
 
-    // ⭐ Nothing new to add
     if (newVariants.length === 0) {
       return toast.info(
         skipped.length > 0
@@ -229,68 +235,39 @@ export default function ProductForm({
       );
     }
 
-    // ⭐ APPEND to existing variants, and clean out the empty placeholder row
     setVariants((prev) => {
       const cleaned = prev.filter(
-        (v) =>
-          v.sku.trim() || v.color_name.trim() || v.size_name.trim() || v.id,
+        (v) => v.sku.trim() || v.color_name.trim() || v.size_name.trim() || v.id,
       );
       return [...cleaned, ...newVariants];
     });
 
     setShowBulkGenerator(false);
-
-    // ⭐ Clear the bulk inputs so the next batch starts fresh
     setBulkColors([{ name: "", hex: "#000000" }]);
     setBulkModels([]);
     setModelInput("");
 
-    // ⭐ Report result
     if (skipped.length > 0) {
-      toast.success(
-        `Added ${newVariants.length} new variants · Skipped ${skipped.length} duplicates`,
-      );
+      toast.success(`Added ${newVariants.length} new variants · Skipped ${skipped.length} duplicates`);
     } else {
-      toast.success(
-        `Added ${newVariants.length} variants (${validColors.length} colors × ${validModels.length} models)`,
-      );
+      toast.success(`Added ${newVariants.length} variants (${validColors.length} colors × ${validModels.length} models)`);
     }
   };
 
-  // ⭐ Quick-add common phone models
   const addPhoneModels = () => {
     const common = [
-      "iPhone 16 Pro Max",
-      "iPhone 16 Pro",
-      "iPhone 16",
-      "iPhone 15 Pro Max",
-      "iPhone 15",
-      "iPhone 14 Pro Max",
-      "iPhone 14",
-      "iPhone 13 Pro Max",
-      "iPhone 13",
-      "iPhone 12 Pro Max",
-      "iPhone 12 Pro",
-      "iPhone 12",
+      "iPhone 16 Pro Max", "iPhone 16 Pro", "iPhone 16",
+      "iPhone 15 Pro Max", "iPhone 15",
+      "iPhone 14 Pro Max", "iPhone 14",
+      "iPhone 13 Pro Max", "iPhone 13",
+      "iPhone 12 Pro Max", "iPhone 12 Pro", "iPhone 12",
       "S24 Ultra",
     ];
-    // Merge with existing models, avoiding duplicates
-    const merged = Array.from(new Set([...bulkModels, ...common]));
-    setBulkModels(merged);
+    setBulkModels(Array.from(new Set([...bulkModels, ...common])));
   };
 
   const addVariant = () => {
-    setVariants([
-      ...variants,
-      {
-        sku: "",
-        color_name: "",
-        color_hex: "#000000",
-        size_name: "",
-        price: null,
-        stock_quantity: 0,
-      },
-    ]);
+    setVariants([...variants, { sku: "", color_name: "", color_hex: "#000000", size_name: "", price: null, stock_quantity: 0 }]);
   };
 
   const removeVariant = (i: number) => {
@@ -298,9 +275,7 @@ export default function ProductForm({
   };
 
   const updateVariant = (i: number, field: keyof Variant, value: any) => {
-    setVariants(
-      variants.map((v, idx) => (idx === i ? { ...v, [field]: value } : v)),
-    );
+    setVariants(variants.map((v, idx) => (idx === i ? { ...v, [field]: value } : v)));
   };
 
   const onSubmit = async (data: ProductFormValues) => {
@@ -308,15 +283,11 @@ export default function ProductForm({
     if (variants.length === 0) return toast.error("Add at least one variant");
 
     const missingSku = variants.find((v) => !v.sku || !v.sku.trim());
-    if (missingSku) {
-      return toast.error("Every variant must have a SKU");
-    }
+    if (missingSku) return toast.error("Every variant must have a SKU");
 
     const skuSet = new Set<string>();
     for (const v of variants) {
-      if (skuSet.has(v.sku.trim())) {
-        return toast.error(`Duplicate SKU: ${v.sku}`);
-      }
+      if (skuSet.has(v.sku.trim())) return toast.error(`Duplicate SKU: ${v.sku}`);
       skuSet.add(v.sku.trim());
     }
 
@@ -364,228 +335,175 @@ export default function ProductForm({
 
   const handleNameBlur = () => {
     if (!isEdit && nameValue && !slugValue) {
-      const newSlug = nameValue
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)/g, "");
-      setValue("slug", newSlug);
+      setValue("slug", nameValue.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""));
     }
   };
-
-  const inputClass =
-    "w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition";
-  const labelClass =
-    "block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2";
 
   const currentVariantColors = Array.from(
     new Set(variants.map((v) => v.color_name).filter(Boolean)),
   ) as string[];
 
+  const bulkCombinations = bulkColors.filter((c) => c.name).length * bulkModels.length;
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      {/* ============================================================ */}
       {/* BASIC INFO */}
-      {/* ============================================================ */}
-      <SectionCard
-        icon={Package}
-        accent="cyan"
-        title="Basic Information"
-        subtitle="Product name, category, and description"
-      >
+      <SectionCard icon={Package} title="Basic Information" subtitle="Product name, category, and description">
         <div className="grid md:grid-cols-2 gap-5">
           <div className="md:col-span-2">
-            <label className={labelClass}>
-              Product Name <span className="text-red-400">*</span>
+            <label style={labelStyle}>
+              Product Name <span style={{ color: "#C0392B" }}>*</span>
             </label>
             <input
               {...register("name")}
               onBlur={handleNameBlur}
-              className={inputClass}
+              style={inputStyle}
               placeholder="Desert Ruimeibi Case | Anti-Fall MagSafe Leather Case"
             />
             {errors.name && (
-              <p className="text-red-400 text-xs mt-1.5">
+              <p style={{ font: "400 12px Archivo,sans-serif", color: "#C0392B", marginTop: 6 }}>
                 {errors.name.message}
               </p>
             )}
           </div>
 
           <div>
-            <label className={labelClass}>Slug</label>
+            <label style={labelStyle}>Slug</label>
             <input
               {...register("slug")}
-              className={`${inputClass} font-mono`}
+              style={{ ...inputStyle, fontFamily: "'Courier New',monospace" }}
               placeholder="desert-ruimeibi-case"
             />
             {slugValue && (
-              <p className="text-xs text-gray-500 mt-1.5">
+              <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
                 URL:{" "}
-                <span className="font-mono text-gray-400">
-                  /products/{slugValue}
-                </span>
+                <span style={{ fontFamily: "'Courier New',monospace" }}>/products/{slugValue}</span>
               </p>
             )}
           </div>
 
           <div>
-            <label className={labelClass}>
-              Category <span className="text-red-400">*</span>
+            <label style={labelStyle}>
+              Category <span style={{ color: "#C0392B" }}>*</span>
             </label>
             <select
               {...register("category_id")}
-              className={`${inputClass} bg-[#0f0f0f] [&>option]:bg-[#0f0f0f] [&>option]:text-white`}
+              style={{ ...inputStyle, cursor: "pointer" }}
             >
               <option value="">Select category</option>
               {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
+                <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className={labelClass}>Gender</label>
-            <select
-              {...register("gender")}
-              className={`${inputClass} bg-[#0f0f0f] text-black [&>option]:bg-[#0f0f0f] [&>option]:text-white`}
-            >
+            <label style={labelStyle}>Gender</label>
+            <select {...register("gender")} style={{ ...inputStyle, cursor: "pointer" }}>
               <option value="unisex">Unisex</option>
               <option value="men">Men only</option>
               <option value="women">Women only</option>
               <option value="none">Standalone (not in Men or Women)</option>
             </select>
-
-            <p className="text-xs text-gray-500 mt-1.5">
+            <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
               {watch("gender") === "none"
                 ? "Visible on /products, search, and direct links only — hidden from /men and /women."
                 : watch("gender") === "unisex"
                   ? "Visible on both /men and /women."
                   : `Visible on /${watch("gender")} only.`}
-
-              {/* Context hint — ALWAYS shown */}
-              <p className="text-xs text-gray-500 mt-1.5">
-                {watch("gender") === "none"
-                  ? "Visible on /products, search, and direct links only — hidden from /men and /women."
-                  : watch("gender") === "unisex"
-                    ? "Visible on both /men and /women."
-                    : `Visible on /${watch("gender")} only.`}
-              </p>
-
-              {/* Amber warning — only when 'none' is selected */}
-              {watch("gender") === "none" && (
-                <div className="mt-2 bg-amber-500/5 border border-amber-500/20 rounded-lg px-3 py-2 flex items-start gap-2">
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-400 mt-0.5 shrink-0" />
-                  <p className="text-xs text-amber-300/80">
-                    This product won't appear on the Men or Women collection
-                    pages.
-                  </p>
-                </div>
-              )}
             </p>
+            {watch("gender") === "none" && (
+              <div
+                style={{
+                  marginTop: 8,
+                  background: "rgba(242,194,50,0.06)",
+                  border: "1px solid rgba(242,194,50,0.20)",
+                  borderRadius: 10,
+                  padding: "10px 12px",
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: 8,
+                }}
+              >
+                <AlertTriangle style={{ width: 14, height: 14, color: "#B8911A", marginTop: 1, flexShrink: 0 }} />
+                <p style={{ font: "400 11px Archivo,sans-serif", color: "#B8911A", margin: 0 }}>
+                  This product won't appear on the Men or Women collection pages.
+                </p>
+              </div>
+            )}
           </div>
 
           <div>
-            <label className={labelClass}>Brand</label>
-            <input
-              {...register("brand")}
-              className={inputClass}
-              placeholder="Ruimeibi"
-            />
+            <label style={labelStyle}>Brand</label>
+            <input {...register("brand")} style={inputStyle} placeholder="Ruimeibi" />
           </div>
 
           <div>
-            <label className={labelClass}>
-              Product SKU (prefix for variants)
-            </label>
+            <label style={labelStyle}>Product SKU (prefix for variants)</label>
             <input
               {...register("sku")}
-              className={`${inputClass} font-mono`}
+              style={{ ...inputStyle, fontFamily: "'Courier New',monospace" }}
               placeholder="DRM"
             />
-            <p className="text-xs text-gray-500 mt-1.5">
+            <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
               Used as prefix for bulk-generated variant SKUs
             </p>
           </div>
 
           <div className="md:col-span-2">
-            <label className={labelClass}>Short Description</label>
+            <label style={labelStyle}>Short Description</label>
             <input
               {...register("short_description")}
-              className={inputClass}
+              style={inputStyle}
               placeholder="আইফোন কভার, মোবাইল না। প্রিমিয়াম লেদার কেস।"
             />
           </div>
 
           <div className="md:col-span-2">
-            <label className={labelClass}>Full Description</label>
+            <label style={labelStyle}>Full Description</label>
             <textarea
               {...register("description")}
               rows={4}
-              className={`${inputClass} resize-none`}
+              style={{ ...inputStyle, resize: "none" }}
               placeholder="Detailed description..."
             />
           </div>
         </div>
       </SectionCard>
 
-      {/* ============================================================ */}
       {/* PRICING */}
-      {/* ============================================================ */}
-      <SectionCard
-        icon={DollarSign}
-        accent="green"
-        title="Pricing"
-        subtitle="Default price used by all variants unless overridden"
-      >
+      <SectionCard icon={DollarSign} title="Pricing" subtitle="Default price used by all variants unless overridden">
         <div className="grid md:grid-cols-3 gap-5">
           <div>
-            <label className={labelClass}>
-              Base Price (Tk) <span className="text-red-400">*</span>
+            <label style={labelStyle}>
+              Base Price (Tk) <span style={{ color: "#C0392B" }}>*</span>
             </label>
             <input
               type="number"
               step="0.01"
               {...register("base_price")}
-              className={`${inputClass} tabular-nums`}
+              style={inputStyle}
+              className="tabular-nums"
             />
-            <p className="text-xs text-gray-500 mt-1.5">
+            <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
               Variants use this price unless they specify their own
             </p>
           </div>
 
           <div>
-            <label className={labelClass}>Compare-at Price (Tk)</label>
-            <input
-              type="number"
-              step="0.01"
-              {...register("compare_at_price")}
-              className={`${inputClass} tabular-nums`}
-            />
+            <label style={labelStyle}>Compare-at Price (Tk)</label>
+            <input type="number" step="0.01" {...register("compare_at_price")} style={inputStyle} className="tabular-nums" />
           </div>
 
           <div>
-            <label className={labelClass}>Cost Price (Tk)</label>
-            <input
-              type="number"
-              step="0.01"
-              {...register("cost_price")}
-              className={`${inputClass} tabular-nums`}
-            />
+            <label style={labelStyle}>Cost Price (Tk)</label>
+            <input type="number" step="0.01" {...register("cost_price")} style={inputStyle} className="tabular-nums" />
           </div>
         </div>
       </SectionCard>
 
-      {/* ============================================================ */}
       {/* IMAGES */}
-      {/* ============================================================ */}
-      <SectionCard
-        icon={ImageIcon}
-        accent="purple"
-        title="Images"
-        subtitle="First image is the primary thumbnail"
-      >
+      <SectionCard icon={ImageIcon} title="Images" subtitle="First image is the primary thumbnail">
         <ImageUploader
           images={images}
           setImages={setImages}
@@ -594,92 +512,125 @@ export default function ProductForm({
         />
       </SectionCard>
 
-      {/* ============================================================ */}
       {/* VARIANTS */}
-      {/* ============================================================ */}
-      <SectionCard
-        icon={Layers}
-        accent="amber"
-        title="Variants"
-        subtitle={`${variants.length} variant${variants.length !== 1 ? "s" : ""}`}
-      >
-        {/* ============================================================ */}
-        {/* BULK GENERATOR */}
-        {/* ============================================================ */}
+      <SectionCard icon={Layers} title="Variants" subtitle={`${variants.length} variant${variants.length !== 1 ? "s" : ""}`}>
+        {/* BULK GENERATOR TOGGLE */}
         {!showBulkGenerator ? (
           <button
             type="button"
             onClick={() => setShowBulkGenerator(true)}
-            className="w-full bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/30 rounded-xl p-4 hover:border-amber-500/50 transition-all duration-300 flex items-center gap-3 group"
+            style={{
+              width: "100%",
+              background: "var(--bg2)",
+              border: "1px solid var(--line)",
+              borderRadius: 12,
+              padding: 16,
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              cursor: "pointer",
+            }}
+            className="hover:opacity-80 transition group"
           >
-            <div className="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-500/30 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Wand2 className="w-5 h-5 text-amber-400" />
+            <div
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 10,
+                background: "var(--bg)",
+                border: "1px solid var(--line)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+              className="transition-transform group-hover:scale-110"
+            >
+              <Wand2 style={{ width: 20, height: 20, color: "var(--ink2)" }} />
             </div>
-            <div className="flex-1 text-left">
-              <p className="font-semibold text-sm text-white">
-                Bulk Generate Variants
-              </p>
-              <p className="text-xs text-amber-200/60 mt-0.5">
+            <div style={{ flex: 1, textAlign: "left" }}>
+              <p style={{ font: "600 13px Archivo,sans-serif", color: "var(--ink)", margin: 0 }}>Bulk Generate Variants</p>
+              <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 2 }}>
                 Add more variants — existing ones are kept
               </p>
             </div>
-            <Plus className="w-4 h-4 text-amber-400" />
+            <Plus style={{ width: 16, height: 16, color: "var(--ink2)" }} />
           </button>
         ) : (
-          <div className="bg-gradient-to-br from-amber-500/[0.05] to-orange-500/[0.05] border border-amber-500/30 rounded-xl p-5 space-y-5">
-            {/* Header */}
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-500/30 flex items-center justify-center">
-                  <Wand2 className="w-5 h-5 text-amber-400" />
+          <div
+            style={{
+              background: "var(--bg2)",
+              border: "1px solid var(--line)",
+              borderRadius: 14,
+              padding: 20,
+              display: "flex",
+              flexDirection: "column",
+              gap: 20,
+            }}
+          >
+            {/* Generator header */}
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 10,
+                    background: "var(--bg)",
+                    border: "1px solid var(--line)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Wand2 style={{ width: 20, height: 20, color: "var(--ink2)" }} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">
+                  <h3 style={{ font: "700 14px Archivo,sans-serif", color: "var(--ink)", margin: 0 }}>
                     Bulk Variant Generator
                   </h3>
-                  <p className="text-xs text-amber-200/60 mt-0.5">
-                    {bulkColors.filter((c) => c.name).length} colors ×{" "}
-                    {bulkModels.length} models ={" "}
-                    <span className="text-amber-300 font-bold">
-                      {bulkColors.filter((c) => c.name).length *
-                        bulkModels.length}{" "}
-                      combinations
-                    </span>
+                  <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 2 }}>
+                    {bulkColors.filter((c) => c.name).length} colors × {bulkModels.length} models ={" "}
+                    <span style={{ color: "var(--ink)", fontWeight: 700 }}>{bulkCombinations} combinations</span>
                   </p>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    New variants will be added to your existing{" "}
-                    {variants.length}
+                  <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 2 }}>
+                    New variants will be added to your existing {variants.length}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowBulkGenerator(false)}
-                className="p-1.5 text-gray-500 hover:text-white rounded-lg hover:bg-white/5 transition"
+                style={{
+                  padding: 6,
+                  background: "transparent",
+                  border: "1px solid var(--line)",
+                  borderRadius: 8,
+                  cursor: "pointer",
+                  color: "var(--ink2)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
               >
-                <X className="w-4 h-4" />
+                <X style={{ width: 14, height: 14 }} />
               </button>
             </div>
 
-            {/* COLORS */}
+            {/* Colors */}
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-[10px] uppercase tracking-wider text-gray-500">
-                  Colors ({bulkColors.length})
-                </label>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+                <span style={smallLabelStyle}>Colors ({bulkColors.length})</span>
                 <button
                   type="button"
-                  onClick={() =>
-                    setBulkColors([...bulkColors, { name: "", hex: "#000000" }])
-                  }
-                  className="text-[10px] text-amber-300 hover:underline"
+                  onClick={() => setBulkColors([...bulkColors, { name: "", hex: "#000000" }])}
+                  style={{ font: "400 11px Archivo,sans-serif", color: "var(--green)", background: "none", border: "none", cursor: "pointer" }}
                 >
                   + Add color
                 </button>
               </div>
               <div className="space-y-2">
                 {bulkColors.map((c, i) => (
-                  <div key={i} className="flex gap-2">
+                  <div key={i} style={{ display: "flex", gap: 8 }}>
                     <input
                       type="color"
                       value={c.hex}
@@ -688,7 +639,7 @@ export default function ProductForm({
                         next[i].hex = e.target.value;
                         setBulkColors(next);
                       }}
-                      className="w-10 h-10 rounded-lg cursor-pointer border border-white/10 bg-transparent shrink-0"
+                      style={{ width: 40, height: 40, borderRadius: 10, cursor: "pointer", border: "1px solid var(--line)", background: "transparent", flexShrink: 0 }}
                     />
                     <input
                       value={c.name}
@@ -698,19 +649,16 @@ export default function ProductForm({
                         setBulkColors(next);
                       }}
                       placeholder="Desert Titanium"
-                      className="flex-1 bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500/50 transition"
+                      style={{ flex: 1, background: "var(--bg)", border: "1px solid var(--line)", color: "var(--ink)", borderRadius: 10, padding: "8px 12px", font: "400 13px Archivo,sans-serif", outline: "none" }}
                     />
                     {bulkColors.length > 1 && (
                       <button
                         type="button"
-                        onClick={() =>
-                          setBulkColors(
-                            bulkColors.filter((_, idx) => idx !== i),
-                          )
-                        }
-                        className="p-2 text-gray-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition shrink-0"
+                        onClick={() => setBulkColors(bulkColors.filter((_, idx) => idx !== i))}
+                        style={{ padding: 8, background: "transparent", border: "none", cursor: "pointer", color: "var(--ink2)", borderRadius: 8 }}
+                        className="hover:text-red-500 transition"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 style={{ width: 14, height: 14 }} />
                       </button>
                     )}
                   </div>
@@ -718,25 +666,20 @@ export default function ProductForm({
               </div>
             </div>
 
-            {/* MODELS */}
+            {/* Models */}
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-[10px] uppercase tracking-wider text-gray-500">
-                  Models ({bulkModels.length})
-                </label>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={addPhoneModels}
-                    className="text-[10px] text-cyan-300 hover:underline"
-                  >
-                    Quick add iPhone models
-                  </button>
-                </div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+                <span style={smallLabelStyle}>Models ({bulkModels.length})</span>
+                <button
+                  type="button"
+                  onClick={addPhoneModels}
+                  style={{ font: "400 11px Archivo,sans-serif", color: "var(--green)", background: "none", border: "none", cursor: "pointer" }}
+                >
+                  Quick add iPhone models
+                </button>
               </div>
 
-              {/* Model input */}
-              <div className="flex gap-2 mb-2">
+              <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
                 <input
                   value={modelInput}
                   onChange={(e) => setModelInput(e.target.value)}
@@ -750,7 +693,7 @@ export default function ProductForm({
                     }
                   }}
                   placeholder="Type model name and press Enter"
-                  className="flex-1 bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500/50 transition"
+                  style={{ flex: 1, background: "var(--bg)", border: "1px solid var(--line)", color: "var(--ink)", borderRadius: 10, padding: "8px 12px", font: "400 13px Archivo,sans-serif", outline: "none" }}
                 />
                 <button
                   type="button"
@@ -762,155 +705,181 @@ export default function ProductForm({
                       setModelInput("");
                     }
                   }}
-                  className="px-4 py-2 bg-white/5 border border-white/10 text-white rounded-lg hover:bg-white/10 text-xs transition"
+                  style={{ padding: "8px 16px", background: "var(--bg)", border: "1px solid var(--line)", color: "var(--ink)", borderRadius: 10, font: "600 11px Archivo,sans-serif", cursor: "pointer" }}
                 >
                   Add
                 </button>
               </div>
 
-              {/* Model chips */}
-              <div className="flex flex-wrap gap-2">
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {bulkModels.map((m, i) => (
                   <div
                     key={i}
-                    className="inline-flex items-center gap-1 bg-white/[0.05] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 4,
+                      background: "var(--bg)",
+                      border: "1px solid var(--line)",
+                      borderRadius: 8,
+                      padding: "4px 10px",
+                      font: "400 12px Archivo,sans-serif",
+                      color: "var(--ink)",
+                    }}
                   >
-                    <span className="text-white">{m}</span>
+                    {m}
                     <button
                       type="button"
-                      onClick={() =>
-                        setBulkModels(bulkModels.filter((_, idx) => idx !== i))
-                      }
-                      className="text-gray-500 hover:text-red-400 transition"
+                      onClick={() => setBulkModels(bulkModels.filter((_, idx) => idx !== i))}
+                      style={{ background: "none", border: "none", cursor: "pointer", color: "var(--ink2)", display: "flex" }}
                     >
-                      <X className="w-3 h-3" />
+                      <X style={{ width: 12, height: 12 }} />
                     </button>
                   </div>
                 ))}
                 {bulkModels.length === 0 && (
-                  <p className="text-xs text-gray-500 italic">
-                    No models yet. Add iPhone models individually or click
-                    "Quick add iPhone models" above.
+                  <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", fontStyle: "italic" }}>
+                    No models yet. Add individually or click "Quick add iPhone models" above.
                   </p>
                 )}
               </div>
             </div>
 
-            {/* DEFAULTS */}
+            {/* Defaults */}
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className={labelClass}>Default Stock per Variant</label>
+                <label style={labelStyle}>Default Stock per Variant</label>
                 <input
                   type="number"
                   value={bulkStock}
                   onChange={(e) => setBulkStock(Number(e.target.value))}
-                  className={`${inputClass} tabular-nums`}
+                  style={inputStyle}
+                  className="tabular-nums"
                 />
-                <p className="text-xs text-gray-500 mt-1.5">
+                <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
                   You can edit individual stock after generating
                 </p>
               </div>
               <div>
-                <label className={labelClass}>
-                  Price Override (Tk) — optional
-                </label>
+                <label style={labelStyle}>Price Override (Tk) — optional</label>
                 <input
                   type="number"
                   value={bulkPriceOverride}
                   onChange={(e) =>
-                    setBulkPriceOverride(
-                      e.target.value ? Number(e.target.value) : "",
-                    )
+                    setBulkPriceOverride(e.target.value ? Number(e.target.value) : "")
                   }
                   placeholder="Leave empty to use base price"
-                  className={`${inputClass} tabular-nums`}
+                  style={inputStyle}
+                  className="tabular-nums"
                 />
-                <p className="text-xs text-gray-500 mt-1.5">
+                <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
                   Leave empty to inherit the product's base price
                 </p>
               </div>
             </div>
 
-            {/* GENERATE BUTTON */}
+            {/* Generate button */}
             <button
               type="button"
               onClick={generateVariants}
-              disabled={
-                bulkColors.filter((c) => c.name).length === 0 ||
-                bulkModels.length === 0
-              }
-              className="w-full bg-amber-500 text-black py-3 rounded-lg text-xs tracking-wider font-bold hover:bg-amber-400 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed transition-all duration-300 flex items-center justify-center gap-2"
+              disabled={bulkColors.filter((c) => c.name).length === 0 || bulkModels.length === 0}
+              style={{
+                width: "100%",
+                background: "var(--ink)",
+                color: "var(--bg)",
+                font: "700 11px Archivo,sans-serif",
+                textTransform: "uppercase",
+                letterSpacing: "0.1em",
+                padding: "13px 0",
+                borderRadius: 10,
+                border: "none",
+                cursor: (bulkColors.filter((c) => c.name).length === 0 || bulkModels.length === 0) ? "not-allowed" : "pointer",
+                opacity: (bulkColors.filter((c) => c.name).length === 0 || bulkModels.length === 0) ? 0.4 : 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+              }}
             >
-              <Sparkles className="w-4 h-4" />
-              ADD {bulkColors.filter((c) => c.name).length *
-                bulkModels.length}{" "}
-              VARIANTS
+              <Sparkles style={{ width: 16, height: 16 }} />
+              ADD {bulkCombinations} VARIANTS
             </button>
           </div>
         )}
 
-        {/* ============================================================ */}
-        {/* EXISTING VARIANT LIST (manual edit) */}
-        {/* ============================================================ */}
-        <div className="mt-6 space-y-3">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-xs text-gray-500">
-              {variants.length} variant{variants.length !== 1 ? "s" : ""} —
-              click any cell to edit
+        {/* VARIANT LIST */}
+        <div style={{ marginTop: 24 }} className="space-y-3">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+            <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)" }}>
+              {variants.length} variant{variants.length !== 1 ? "s" : ""} — click any cell to edit
             </p>
             <button
               type="button"
               onClick={addVariant}
-              className="inline-flex items-center gap-1.5 text-xs font-medium bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg hover:bg-white/[0.07] hover:border-white/25 transition-all duration-300"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                font: "400 12px Archivo,sans-serif",
+                background: "var(--bg2)",
+                border: "1px solid var(--line)",
+                color: "var(--ink2)",
+                padding: "6px 12px",
+                borderRadius: 8,
+                cursor: "pointer",
+              }}
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus style={{ width: 13, height: 13 }} />
               Add Manually
             </button>
           </div>
 
-          {isEdit &&
-            (!initialData?.product_variants ||
-              initialData.product_variants.length === 0) && (
-              <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3.5 flex items-start gap-2.5">
-                <AlertTriangle className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
-                <div className="text-sm">
-                  <p className="font-medium text-amber-300">
-                    This product has no variants yet
-                  </p>
-                  <p className="text-amber-400/80 mt-0.5">
-                    Use bulk generator above or add manually below
-                  </p>
-                </div>
+          {isEdit && (!initialData?.product_variants || initialData.product_variants.length === 0) && (
+            <div
+              style={{
+                background: "rgba(242,194,50,0.06)",
+                border: "1px solid rgba(242,194,50,0.20)",
+                borderRadius: 10,
+                padding: "12px 14px",
+                display: "flex",
+                alignItems: "flex-start",
+                gap: 10,
+              }}
+            >
+              <AlertTriangle style={{ width: 16, height: 16, color: "#B8911A", marginTop: 1, flexShrink: 0 }} />
+              <div>
+                <p style={{ font: "600 13px Archivo,sans-serif", color: "#B8911A", margin: 0 }}>
+                  This product has no variants yet
+                </p>
+                <p style={{ font: "400 11px Archivo,sans-serif", color: "#B8911A", marginTop: 4 }}>
+                  Use bulk generator above or add manually below
+                </p>
               </div>
-            )}
+            </div>
+          )}
 
           {variants.map((variant, i) => (
             <div
               key={variant.id || `new-${i}`}
-              className="grid grid-cols-12 gap-2 items-end pb-3 border-b border-white/5 last:border-0"
+              style={{ paddingBottom: 12, borderBottom: i < variants.length - 1 ? "1px solid var(--line)" : "none" }}
+              className="grid grid-cols-12 gap-2 items-end"
             >
               <div className="col-span-6 sm:col-span-3">
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 mb-1.5">
-                  SKU <span className="text-red-400">*</span>
-                </label>
+                <label style={smallLabelStyle}>SKU <span style={{ color: "#C0392B" }}>*</span></label>
                 <input
                   value={variant.sku}
                   onChange={(e) => updateVariant(i, "sku", e.target.value)}
                   placeholder="DRM-DT-IPHONE16"
-                  className={`${inputClass} py-2 font-mono text-xs`}
+                  style={{ ...inputStyle, padding: "7px 12px", fontFamily: "'Courier New',monospace", fontSize: 11 }}
                 />
               </div>
 
               <div className="col-span-6 sm:col-span-2">
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 mb-1.5">
-                  Color
-                </label>
+                <label style={smallLabelStyle}>Color</label>
                 <input
                   value={variant.color_name}
-                  onChange={(e) =>
-                    updateVariant(i, "color_name", e.target.value)
-                  }
-                  className={`${inputClass} py-2 text-xs`}
+                  onChange={(e) => updateVariant(i, "color_name", e.target.value)}
+                  style={{ ...inputStyle, padding: "7px 12px", fontSize: 12 }}
                   placeholder="Desert Titanium"
                 />
               </div>
@@ -919,57 +888,43 @@ export default function ProductForm({
                 <input
                   type="color"
                   value={variant.color_hex}
-                  onChange={(e) =>
-                    updateVariant(i, "color_hex", e.target.value)
-                  }
-                  className="w-full h-9 rounded-lg cursor-pointer border border-white/10 bg-transparent"
+                  onChange={(e) => updateVariant(i, "color_hex", e.target.value)}
+                  style={{ width: "100%", height: 36, borderRadius: 10, cursor: "pointer", border: "1px solid var(--line)", background: "transparent" }}
                 />
               </div>
 
               <div className="col-span-3 sm:col-span-2">
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 mb-1.5">
-                  Model
-                </label>
+                <label style={smallLabelStyle}>Model</label>
                 <input
                   value={variant.size_name}
-                  onChange={(e) =>
-                    updateVariant(i, "size_name", e.target.value)
-                  }
-                  className={`${inputClass} py-2 text-xs`}
+                  onChange={(e) => updateVariant(i, "size_name", e.target.value)}
+                  style={{ ...inputStyle, padding: "7px 12px", fontSize: 12 }}
                   placeholder="iPhone 16 Pro Max"
                 />
               </div>
 
               <div className="col-span-6 sm:col-span-2">
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 mb-1.5">
-                  Price (Tk)
-                </label>
+                <label style={smallLabelStyle}>Price (Tk)</label>
                 <input
                   type="number"
                   value={variant.price || ""}
                   onChange={(e) =>
-                    updateVariant(
-                      i,
-                      "price",
-                      e.target.value ? Number(e.target.value) : null,
-                    )
+                    updateVariant(i, "price", e.target.value ? Number(e.target.value) : null)
                   }
-                  className={`${inputClass} py-2 text-xs tabular-nums`}
+                  style={{ ...inputStyle, padding: "7px 12px", fontSize: 12 }}
+                  className="tabular-nums"
                   placeholder="Auto"
                 />
               </div>
 
               <div className="col-span-6 sm:col-span-1">
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 mb-1.5">
-                  Stock
-                </label>
+                <label style={smallLabelStyle}>Stock</label>
                 <input
                   type="number"
                   value={variant.stock_quantity}
-                  onChange={(e) =>
-                    updateVariant(i, "stock_quantity", Number(e.target.value))
-                  }
-                  className={`${inputClass} py-2 text-xs tabular-nums`}
+                  onChange={(e) => updateVariant(i, "stock_quantity", Number(e.target.value))}
+                  style={{ ...inputStyle, padding: "7px 12px", fontSize: 12 }}
+                  className="tabular-nums"
                 />
               </div>
 
@@ -977,9 +932,10 @@ export default function ProductForm({
                 <button
                   type="button"
                   onClick={() => removeVariant(i)}
-                  className="p-2 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-all"
+                  style={{ padding: 8, borderRadius: 8, background: "transparent", border: "none", cursor: "pointer", color: "var(--ink2)" }}
+                  className="hover:text-red-500 transition"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 style={{ width: 14, height: 14 }} />
                 </button>
               </div>
             </div>
@@ -987,43 +943,24 @@ export default function ProductForm({
         </div>
       </SectionCard>
 
-      {/* ============================================================ */}
       {/* FLAGS */}
-      {/* ============================================================ */}
-      <SectionCard
-        icon={Sparkles}
-        accent="pink"
-        title="Flags"
-        subtitle="Control visibility across the store"
-      >
+      <SectionCard icon={Sparkles} title="Flags" subtitle="Control visibility across the store">
         <div className="space-y-3">
-          <label className="flex items-start gap-3 cursor-pointer group">
-            <input
-              type="checkbox"
-              {...register("featured")}
-              className="w-4 h-4 mt-0.5 rounded accent-cyan-500"
-            />
+          <label style={{ display: "flex", alignItems: "flex-start", gap: 12, cursor: "pointer" }}>
+            <input type="checkbox" {...register("featured")} className="w-4 h-4 mt-0.5 rounded" />
             <div>
-              <p className="text-sm text-white font-medium group-hover:text-cyan-300 transition">
-                Featured
-              </p>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p style={{ font: "500 13px Archivo,sans-serif", color: "var(--ink)", margin: 0 }}>Featured</p>
+              <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 2 }}>
                 Show on homepage Best Sellers
               </p>
             </div>
           </label>
 
-          <label className="flex items-start gap-3 cursor-pointer group">
-            <input
-              type="checkbox"
-              {...register("is_active")}
-              className="w-4 h-4 mt-0.5 rounded accent-cyan-500"
-            />
+          <label style={{ display: "flex", alignItems: "flex-start", gap: 12, cursor: "pointer" }}>
+            <input type="checkbox" {...register("is_active")} className="w-4 h-4 mt-0.5 rounded" />
             <div>
-              <p className="text-sm text-white font-medium group-hover:text-cyan-300 transition">
-                Active
-              </p>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p style={{ font: "500 13px Archivo,sans-serif", color: "var(--ink)", margin: 0 }}>Active</p>
+              <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 2 }}>
                 Visible and purchasable by customers
               </p>
             </div>
@@ -1031,23 +968,36 @@ export default function ProductForm({
         </div>
       </SectionCard>
 
-      {/* ============================================================ */}
       {/* SUBMIT */}
-      {/* ============================================================ */}
-      <div className="flex gap-3 flex-wrap">
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 bg-white text-black px-6 py-3.5 rounded-lg text-xs tracking-[0.2em] font-medium hover:bg-gray-200 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed transition-all duration-300"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            background: "var(--ink)",
+            color: "var(--bg)",
+            font: "600 11px Archivo,sans-serif",
+            textTransform: "uppercase",
+            letterSpacing: "0.1em",
+            padding: "0 20px",
+            height: 44,
+            borderRadius: 999,
+            border: "none",
+            cursor: isSubmitting ? "not-allowed" : "pointer",
+            opacity: isSubmitting ? 0.5 : 1,
+          }}
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 style={{ width: 14, height: 14 }} className="animate-spin" />
               {isEdit ? "UPDATING..." : "CREATING..."}
             </>
           ) : (
             <>
-              <Save className="w-3.5 h-3.5" />
+              <Save style={{ width: 14, height: 14 }} />
               {isEdit ? "UPDATE PRODUCT" : "CREATE PRODUCT"}
             </>
           )}
@@ -1057,7 +1007,19 @@ export default function ProductForm({
           type="button"
           onClick={() => router.push("/admin/products")}
           disabled={isSubmitting}
-          className="border border-white/10 text-gray-300 px-6 py-3.5 rounded-lg text-xs tracking-[0.2em] font-medium hover:bg-white/5 disabled:opacity-50 transition-all duration-300"
+          style={{
+            font: "600 11px Archivo,sans-serif",
+            textTransform: "uppercase",
+            letterSpacing: "0.1em",
+            padding: "0 20px",
+            height: 44,
+            borderRadius: 999,
+            background: "transparent",
+            border: "1px solid var(--line)",
+            color: "var(--ink2)",
+            cursor: isSubmitting ? "not-allowed" : "pointer",
+            opacity: isSubmitting ? 0.5 : 1,
+          }}
         >
           CANCEL
         </button>
@@ -1066,68 +1028,59 @@ export default function ProductForm({
   );
 }
 
-/* ============================================================ */
-/* Section Card                                                  */
-/* ============================================================ */
 function SectionCard({
   icon: Icon,
-  accent,
   title,
   subtitle,
   children,
 }: {
   icon: any;
-  accent: "cyan" | "green" | "purple" | "amber" | "pink" | "blue";
   title: string;
   subtitle?: string;
   children: React.ReactNode;
 }) {
-  const accents = {
-    cyan: {
-      bg: "bg-cyan-500/10",
-      border: "border-cyan-500/20",
-      text: "text-cyan-400",
-    },
-    green: {
-      bg: "bg-green-500/10",
-      border: "border-green-500/20",
-      text: "text-green-400",
-    },
-    purple: {
-      bg: "bg-purple-500/10",
-      border: "border-purple-500/20",
-      text: "text-purple-400",
-    },
-    amber: {
-      bg: "bg-amber-500/10",
-      border: "border-amber-500/20",
-      text: "text-amber-400",
-    },
-    pink: {
-      bg: "bg-pink-500/10",
-      border: "border-pink-500/20",
-      text: "text-pink-400",
-    },
-    blue: {
-      bg: "bg-blue-500/10",
-      border: "border-blue-500/20",
-      text: "text-blue-400",
-    },
-  };
-  const colors = accents[accent];
-
   return (
-    <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 md:p-8 space-y-5 transition-all duration-300 hover:border-white/15">
-      <div className="flex items-center gap-3 pb-4 border-b border-white/5">
+    <div
+      style={{
+        background: "var(--bg)",
+        border: "1px solid var(--line)",
+        borderRadius: 18,
+        padding: "24px 28px",
+      }}
+      className="space-y-5"
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          paddingBottom: 16,
+          borderBottom: "1px solid var(--line)",
+        }}
+      >
         <div
-          className={`w-9 h-9 shrink-0 rounded-lg ${colors.bg} border ${colors.border} flex items-center justify-center`}
+          style={{
+            width: 36,
+            height: 36,
+            flexShrink: 0,
+            borderRadius: 10,
+            background: "var(--bg2)",
+            border: "1px solid var(--line)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
         >
-          <Icon className={`w-4 h-4 ${colors.text}`} />
+          <Icon style={{ width: 16, height: 16, color: "var(--ink2)" }} />
         </div>
-        <div className="min-w-0">
-          <h2 className="text-lg font-bold text-white truncate">{title}</h2>
+        <div style={{ minWidth: 0 }}>
+          <h2 style={{ font: "700 18px Archivo,sans-serif", color: "var(--ink)", margin: 0 }} className="truncate">
+            {title}
+          </h2>
           {subtitle && (
-            <p className="text-xs text-gray-500 mt-0.5 truncate">{subtitle}</p>
+            <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 2 }} className="truncate">
+              {subtitle}
+            </p>
           )}
         </div>
       </div>

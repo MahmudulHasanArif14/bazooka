@@ -40,6 +40,26 @@ type Props = {
   };
 };
 
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  background: "var(--bg2)",
+  border: "1px solid var(--line)",
+  color: "var(--ink)",
+  borderRadius: 10,
+  padding: "10px 16px",
+  font: "400 13px Archivo,sans-serif",
+  outline: "none",
+};
+
+const labelStyle: React.CSSProperties = {
+  font: "600 10px Archivo,sans-serif",
+  textTransform: "uppercase",
+  letterSpacing: "0.25em",
+  color: "var(--ink2)",
+  marginBottom: 8,
+  display: "block",
+};
+
 export default function CategoryForm({ initialData }: Props) {
   const router = useRouter();
   const [imageUrl, setImageUrl] = useState<string>(
@@ -65,7 +85,6 @@ export default function CategoryForm({ initialData }: Props) {
     },
   });
 
-  // Auto-generate slug from name
   const name = watch("name");
   const handleNameBlur = () => {
     if (!initialData && name) {
@@ -81,7 +100,6 @@ export default function CategoryForm({ initialData }: Props) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Client-side validation
     const allowed = ["image/jpeg", "image/png", "image/webp"];
     if (!allowed.includes(file.type)) {
       toast.error("Only JPG, PNG, WEBP allowed");
@@ -127,75 +145,114 @@ export default function CategoryForm({ initialData }: Props) {
     }
   };
 
-  const inputClass =
-    "w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition";
-  const labelClass =
-    "block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2";
-
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 max-w-2xl">
-      {/* ============================================================ */}
       {/* DETAILS CARD */}
-      {/* ============================================================ */}
-      <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6">
+      <div
+        style={{
+          background: "var(--bg)",
+          border: "1px solid var(--line)",
+          borderRadius: 18,
+          padding: "24px 28px",
+        }}
+        className="space-y-6"
+      >
         {/* Section header */}
-        <div className="flex items-center gap-3 pb-4 border-b border-white/5">
-          <div className="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
-            <FolderTree className="w-4 h-4 text-cyan-400" />
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            paddingBottom: 16,
+            borderBottom: "1px solid var(--line)",
+          }}
+        >
+          <div
+            style={{
+              width: 36,
+              height: 36,
+              flexShrink: 0,
+              borderRadius: 10,
+              background: "var(--bg2)",
+              border: "1px solid var(--line)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <FolderTree style={{ width: 16, height: 16, color: "var(--ink2)" }} />
           </div>
-          <h2 className="text-lg font-bold text-white">Category Details</h2>
+          <h2 style={{ font: "700 18px Archivo,sans-serif", color: "var(--ink)", margin: 0 }}>
+            Category Details
+          </h2>
         </div>
 
         {/* Name */}
         <div>
-          <label className={labelClass}>
-            Category Name <span className="text-red-400">*</span>
+          <label style={labelStyle}>
+            Category Name <span style={{ color: "#C0392B" }}>*</span>
           </label>
           <input
             {...register("name")}
             onBlur={handleNameBlur}
-            className={inputClass}
+            style={inputStyle}
             placeholder="Bags"
           />
           {errors.name && (
-            <p className="text-red-400 text-xs mt-1.5">{errors.name.message}</p>
+            <p style={{ font: "400 12px Archivo,sans-serif", color: "#C0392B", marginTop: 6 }}>
+              {errors.name.message}
+            </p>
           )}
         </div>
 
         {/* Slug */}
         <div>
-          <label className={labelClass}>Slug (URL)</label>
+          <label style={labelStyle}>Slug (URL)</label>
           <input
             {...register("slug")}
-            className={`${inputClass} font-mono`}
+            style={{ ...inputStyle, fontFamily: "'Courier New',monospace" }}
             placeholder="bags"
           />
           {errors.slug && (
-            <p className="text-red-400 text-xs mt-1.5">{errors.slug.message}</p>
+            <p style={{ font: "400 12px Archivo,sans-serif", color: "#C0392B", marginTop: 6 }}>
+              {errors.slug.message}
+            </p>
           )}
-          <p className="text-xs text-gray-500 mt-1.5">
+          <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
             Will appear as{" "}
-            <span className="font-mono text-gray-400">/category/your-slug</span>
+            <span style={{ fontFamily: "'Courier New',monospace", color: "var(--ink)" }}>
+              /category/your-slug
+            </span>
           </p>
         </div>
 
         {/* Description */}
         <div>
-          <label className={labelClass}>Description</label>
+          <label style={labelStyle}>Description</label>
           <textarea
             {...register("description")}
             rows={3}
-            className={`${inputClass} resize-none`}
+            style={{ ...inputStyle, resize: "none" }}
             placeholder="Premium bags and totes for everyday use"
           />
         </div>
 
         {/* Image */}
         <div>
-          <label className={labelClass}>Image</label>
+          <label style={labelStyle}>Image</label>
 
           {imageUrl ? (
-            <div className="relative w-32 h-32 rounded-xl overflow-hidden border border-white/10 group">
+            <div
+              style={{
+                position: "relative",
+                width: 128,
+                height: 128,
+                borderRadius: 12,
+                overflow: "hidden",
+                border: "1px solid var(--line)",
+              }}
+              className="group"
+            >
               <Image
                 src={imageUrl}
                 alt="Category"
@@ -203,20 +260,42 @@ export default function CategoryForm({ initialData }: Props) {
                 sizes="128px"
                 className="object-cover"
               />
-              {/* Hover overlay with remove */}
-              <div className="absolute inset-0 bg-black/60 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+              <div className="absolute inset-0 bg-black/40 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                 <button
                   type="button"
                   onClick={() => setImageUrl("")}
-                  className="w-9 h-9 rounded-full bg-white flex items-center justify-center hover:bg-red-100 transition"
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: "50%",
+                    background: "var(--bg)",
+                    border: "1px solid var(--line)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                  }}
                   title="Remove image"
                 >
-                  <X className="w-4 h-4 text-red-600" />
+                  <X style={{ width: 16, height: 16, color: "#C0392B" }} />
                 </button>
               </div>
             </div>
           ) : (
-            <label className="w-32 h-32 border-2 border-dashed border-white/10 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-white/30 hover:bg-white/[0.02] transition-all duration-300">
+            <label
+              style={{
+                width: 128,
+                height: 128,
+                border: "2px dashed var(--line)",
+                borderRadius: 12,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: uploading ? "not-allowed" : "pointer",
+              }}
+              className="hover:opacity-70 transition-opacity"
+            >
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -225,46 +304,50 @@ export default function CategoryForm({ initialData }: Props) {
                 className="hidden"
               />
               {uploading ? (
-                <Loader2 className="w-5 h-5 text-gray-500 animate-spin" />
+                <Loader2 style={{ width: 20, height: 20, color: "var(--ink2)" }} className="animate-spin" />
               ) : (
                 <>
-                  <Upload className="w-5 h-5 text-gray-500 mb-1.5" />
-                  <span className="text-[10px] uppercase tracking-wider text-gray-500">
+                  <Upload style={{ width: 20, height: 20, color: "var(--ink2)", marginBottom: 6 }} />
+                  <span style={{ font: "600 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.2em", color: "var(--ink2)" }}>
                     Upload
                   </span>
                 </>
               )}
             </label>
           )}
-          <p className="text-xs text-gray-500 mt-2">
+          <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 8 }}>
             JPG, PNG, or WEBP. Max 5MB.
           </p>
         </div>
 
         {/* Sort order + Active */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-4 border-t border-white/5">
+        <div
+          style={{ paddingTop: 16, borderTop: "1px solid var(--line)" }}
+          className="grid grid-cols-1 md:grid-cols-2 gap-5"
+        >
           <div>
-            <label className={labelClass}>Sort Order</label>
+            <label style={labelStyle}>Sort Order</label>
             <input
               type="number"
               {...register("sort_order")}
-              className={`${inputClass} tabular-nums`}
+              style={inputStyle}
+              className="tabular-nums"
             />
-            <p className="text-xs text-gray-500 mt-1.5">
+            <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6 }}>
               Lower numbers appear first
             </p>
           </div>
 
-          <div className="flex items-center pt-6 md:pt-7">
-            <label className="flex items-center gap-3 cursor-pointer">
+          <div style={{ display: "flex", alignItems: "center", paddingTop: 24 }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}>
               <input
                 type="checkbox"
                 {...register("is_active")}
-                className="w-4 h-4 rounded accent-cyan-500"
+                className="w-4 h-4 rounded"
               />
               <div>
-                <p className="text-sm text-white font-medium">Active</p>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p style={{ font: "500 13px Archivo,sans-serif", color: "var(--ink)", margin: 0 }}>Active</p>
+                <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 2 }}>
                   Visible on the storefront
                 </p>
               </div>
@@ -273,23 +356,36 @@ export default function CategoryForm({ initialData }: Props) {
         </div>
       </div>
 
-      {/* ============================================================ */}
       {/* SUBMIT */}
-      {/* ============================================================ */}
-      <div className="flex gap-3 flex-wrap">
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 bg-white text-black px-6 py-3.5 rounded-lg text-xs tracking-[0.2em] font-medium hover:bg-gray-200 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed transition-all duration-300"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            background: "var(--ink)",
+            color: "var(--bg)",
+            font: "600 11px Archivo,sans-serif",
+            textTransform: "uppercase",
+            letterSpacing: "0.1em",
+            padding: "0 20px",
+            height: 44,
+            borderRadius: 999,
+            border: "none",
+            cursor: isSubmitting ? "not-allowed" : "pointer",
+            opacity: isSubmitting ? 0.5 : 1,
+          }}
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 style={{ width: 14, height: 14 }} className="animate-spin" />
               SAVING...
             </>
           ) : (
             <>
-              <Save className="w-3.5 h-3.5" />
+              <Save style={{ width: 14, height: 14 }} />
               {initialData ? "UPDATE CATEGORY" : "CREATE CATEGORY"}
             </>
           )}
@@ -299,7 +395,19 @@ export default function CategoryForm({ initialData }: Props) {
           type="button"
           onClick={() => router.push("/admin/categories")}
           disabled={isSubmitting}
-          className="border border-white/10 text-gray-300 px-6 py-3.5 rounded-lg text-xs tracking-[0.2em] font-medium hover:bg-white/5 disabled:opacity-50 transition-all duration-300"
+          style={{
+            font: "600 11px Archivo,sans-serif",
+            textTransform: "uppercase",
+            letterSpacing: "0.1em",
+            padding: "0 20px",
+            height: 44,
+            borderRadius: 999,
+            background: "transparent",
+            border: "1px solid var(--line)",
+            color: "var(--ink2)",
+            cursor: isSubmitting ? "not-allowed" : "pointer",
+            opacity: isSubmitting ? 0.5 : 1,
+          }}
         >
           CANCEL
         </button>
