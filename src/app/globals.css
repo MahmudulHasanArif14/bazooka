@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Bazooka Bagz Design System
+   Font: Archivo variable. Tokens derived from the design prototype.
+   ========================================================================== */
+
+@theme {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Design tokens — Soft Modern (default light theme) */
+:root {
+  --bg: #EEECE8;
+  --bg2: #E4E1DB;
+  --card: #F8F7F4;
+  --ink: #0D2B20;
+  --ink2: #56625B;
+  --line: rgba(13, 43, 32, 0.12);
+  --green: #0E5A3B;
+  --onGreen: #F4F2ED;
+  --brown: #8B4A32;
+  --mustard: #F2C232;
+  --bgtext: #FFFFFF;
+  --glass: rgba(238, 236, 232, 0.74);
+  --scrim: rgba(13, 43, 32, 0.38);
+  --ok: #1E7A4C;
+  --err: #B23A2A;
+  --shadow: 0 1px 2px rgba(13, 43, 32, 0.05), 0 12px 32px rgba(13, 43, 32, 0.08);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.55;
+    background: var(--bg);
+    color: var(--ink);
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  a:hover {
+    color: var(--green);
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--mustard);
+    outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink2);
+    opacity: 0.8;
+  }
+}
+
+/* Price display classes */
+@layer components {
+  .price {
+    font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price-compare {
+    font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--ink2);
+    text-decoration: line-through;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price-lg {
+    font-size: 28px;
+    font-weight: 800;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Stagger animation classes */
+.stagger-item {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s cubic-bezier(0.23, 1, 0.32, 1),
+    transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: opacity, transform;
+}
+
+.stagger-item.stagger-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Scrollbar hide utility */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Keyframes — Bazooka Bagz motion language */
+@keyframes bzRise {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes bzFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes bzSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bzPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@keyframes bzSheet {
+  from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-20px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-20px) rotate(6deg); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-pulse-slow {
+    animation: none;
+  }
+}
+
+/* Glass header support */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass-header {
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+  }
+}

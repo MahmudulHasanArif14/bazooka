@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<article style="display:flex;flex-direction:column;gap:14px;min-width:0;font-family:Archivo,sans-serif;color:var(--ink)">
+  <div style="position:relative;aspect-ratio:4/5;border-radius:22px;background:var(--card);overflow:hidden;border:1px solid var(--line)">
+    <image-slot id="{{ item.slot }}" shape="rect" fit="contain" placeholder="{{ item.ph }}"></image-slot>
+    <sc-if value="{{ item.badge }}" hint-placeholder-val="{{ false }}">
+      <span style="position:absolute;top:12px;left:12px;height:26px;padding:0 10px;border-radius:999px;background:var(--mustard);color:#1D1A10;font:700 12px/26px Archivo,sans-serif;pointer-events:none">{{ item.badge }}</span>
+    </sc-if>
+    <button aria-label="{{ item.wishLabel }}" onClick="{{ item.onWish }}" style="position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:{{ item.heartColor }};display:grid;place-items:center;cursor:pointer;transition:transform .15s ease" style-active="transform:scale(0.9)"><bz-icon name="{{ item.heartIcon }}" size="20"></bz-icon></button>
+    <sc-if value="{{ item.canAdd }}" hint-placeholder-val="{{ true }}">
+      <button aria-label="{{ item.addLabel }}" onClick="{{ item.onAdd }}" style="position:absolute;right:10px;bottom:10px;height:44px;padding:0 16px 0 12px;border-radius:999px;border:none;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:8px;font:600 13px Archivo,sans-serif;cursor:pointer;transition:transform .12s ease" style-active="transform:scale(0.96)"><bz-icon name="Buy" size="18"></bz-icon>{{ item.addText }}</button>
+    </sc-if>
+  </div>
+  <button onClick="{{ item.onOpen }}" style="text-align:left;background:none;border:none;padding:0 4px;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:5px;font-family:Archivo,sans-serif">
+    <span style="font:500 12px Archivo,sans-serif;color:var(--ink2);letter-spacing:0.01em">{{ item.catName }}</span>
+    <span style="font:600 16px/1.25 Archivo,sans-serif;font-stretch:112%;letter-spacing:-0.01em;text-wrap:pretty">{{ item.name }}</span>
+    <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px">
+      <span style="font:700 15px Archivo,sans-serif">{{ item.priceFmt }}</span>
+      <sc-if value="{{ item.hasCompare }}" hint-placeholder-val="{{ false }}"><span style="font:400 13px Archivo,sans-serif;color:var(--ink2);text-decoration:line-through">{{ item.compareFmt }}</span></sc-if>
+      <span style="margin-left:auto;display:flex;align-items:center;gap:4px;font:500 13px Archivo,sans-serif;color:var(--ink2)"><span style="color:var(--mustard);display:flex"><bz-icon name="StarBold" size="14"></bz-icon></span>{{ item.ratingFmt }} ({{ item.reviews }})</span>
+    </span>
+  </button>
+</article>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:300,&quot;height&quot;:480},&quot;item&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;}}"></script>
+</body>
+</html>
