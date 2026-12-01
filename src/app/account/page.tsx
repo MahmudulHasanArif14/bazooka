@@ -69,27 +69,15 @@ export default async function AccountPage() {
   const displayName =
     profile?.full_name || user.email?.split("@")[0] || "Guest";
 
-  const statusColor = (status: string) => {
-    switch (status) {
-      case "pending":
-        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400";
-      case "confirmed":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400";
-      case "processing":
-        return "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400";
-      case "packed":
-        return "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400";
-      case "dispatched":
-        return "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400";
-      case "delivered":
-        return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400";
-      case "cancelled":
-        return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400";
-      case "returned":
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400";
-      default:
-        return "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400";
-    }
+  const statusColors: Record<string, { bg: string; color: string }> = {
+    pending:   { bg: "rgba(242, 194, 50, 0.15)", color: "#7A5C00" },
+    confirmed: { bg: "rgba(14, 90, 59, 0.12)",   color: "#0E5A3B" },
+    processing:{ bg: "rgba(100, 60, 160, 0.12)", color: "#5B2C8A" },
+    packed:    { bg: "rgba(50, 100, 200, 0.12)", color: "#1A4A99" },
+    dispatched:{ bg: "rgba(200, 100, 20, 0.12)", color: "#8B4A00" },
+    delivered: { bg: "rgba(14, 90, 59, 0.18)",   color: "#0E5A3B" },
+    cancelled: { bg: "rgba(178, 58, 42, 0.12)",  color: "#B23A2A" },
+    returned:  { bg: "rgba(13, 43, 32, 0.08)",   color: "#56625B" },
   };
 
   const { data: addressRows } = await supabase
@@ -112,42 +100,58 @@ export default async function AccountPage() {
   const addressCount = uniqueAddresses.size;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 transition-colors duration-300">
+    <div className="min-h-screen" style={{ background: "var(--bg)" }}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6 sm:space-y-8">
-        {/* Breadcrumb / Home link */}
+
+        {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-sm animate-fade-in">
           <Link
             href="/"
-            className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors duration-200 group"
+            className="flex items-center gap-1.5 transition-colors duration-200 group"
+            style={{ color: "var(--ink2)" }}
           >
             <Home className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
             <span>Home</span>
           </Link>
-          <span className="text-gray-300 dark:text-gray-600">/</span>
-          <span className="text-black dark:text-white font-medium">
+          <span style={{ color: "var(--line)" }}>/</span>
+          <span className="font-medium" style={{ color: "var(--ink)" }}>
             Account
           </span>
         </nav>
 
         {/* Admin Banner */}
         {isAdmin && (
-          <div className="bg-black dark:bg-white text-white dark:text-black p-4 sm:p-5 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 animate-slide-down shadow-lg">
+          <div
+            className="p-4 sm:p-5 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 animate-slide-down"
+            style={{
+              background: "var(--ink)",
+              color: "var(--onGreen)",
+              boxShadow: "var(--shadow)",
+            }}
+          >
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-white/10 dark:bg-black/10 rounded-lg">
+              <div
+                className="p-2 rounded-lg"
+                style={{ background: "rgba(255,255,255,0.12)" }}
+              >
                 <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div>
                 <p className="font-semibold text-sm">
                   You&apos;re signed in as Admin
                 </p>
-                <p className="text-xs text-gray-300 dark:text-gray-600 mt-0.5">
+                <p className="text-xs mt-0.5" style={{ opacity: 0.6 }}>
                   Manage products, orders, and settings
                 </p>
               </div>
             </div>
             <Link
               href="/admin"
-              className="bg-white dark:bg-black text-black dark:text-white px-4 py-2 rounded-lg text-xs tracking-wider font-medium hover:bg-gray-100 dark:hover:bg-gray-900 transition-all duration-200 flex items-center gap-1.5 hover:gap-2.5 w-full sm:w-auto justify-center"
+              className="px-4 py-2 rounded-lg text-xs tracking-wider font-medium transition-all duration-200 flex items-center gap-1.5 hover:gap-2.5 w-full sm:w-auto justify-center"
+              style={{
+                background: "var(--mustard)",
+                color: "var(--ink)",
+              }}
             >
               ADMIN PANEL
               <ArrowRight className="w-3 h-3" />
@@ -156,7 +160,14 @@ export default async function AccountPage() {
         )}
 
         {/* Profile Header */}
-        <div className="bg-white dark:bg-gray-900 p-5 sm:p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm animate-slide-up hover:shadow-md dark:hover:shadow-gray-900/50 transition-all duration-300">
+        <div
+          className="p-5 sm:p-6 rounded-xl animate-slide-up transition-shadow duration-300"
+          style={{
+            background: "var(--card)",
+            border: "1px solid var(--line)",
+            boxShadow: "var(--shadow)",
+          }}
+        >
           <div className="flex flex-col sm:flex-row items-start gap-5 sm:gap-6">
             <div className="animate-scale-in">
               <AvatarUploader
@@ -166,19 +177,22 @@ export default async function AccountPage() {
             </div>
 
             <div className="flex-1 min-w-0 w-full">
-              <h1 className="text-xl sm:text-2xl font-bold truncate text-black dark:text-white">
+              <h1
+                className="text-xl sm:text-2xl font-bold truncate"
+                style={{ color: "var(--ink)" }}
+              >
                 {displayName}
               </h1>
               <div className="flex items-center gap-2 mt-1">
-                <Mail className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500 flex-shrink-0" />
-                <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
+                <Mail className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "var(--ink2)" }} />
+                <p className="text-sm truncate" style={{ color: "var(--ink2)" }}>
                   {user.email}
                 </p>
               </div>
               {profile?.phone && (
                 <div className="flex items-center gap-2 mt-1.5">
-                  <Phone className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                  <Phone className="w-3.5 h-3.5" style={{ color: "var(--ink2)" }} />
+                  <p className="text-sm" style={{ color: "var(--ink2)" }}>
                     {profile.phone}
                   </p>
                 </div>
@@ -187,7 +201,18 @@ export default async function AccountPage() {
               <div className="flex flex-wrap gap-2 mt-4">
                 <Link
                   href="/account/profile"
-                  className="text-xs border border-gray-200 dark:border-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition-all duration-200 flex items-center gap-1.5 text-black dark:text-white group"
+                  className="text-xs px-3 py-1.5 rounded-lg transition-all duration-200 flex items-center gap-1.5 group"
+                  style={{
+                    border: "1px solid var(--line)",
+                    color: "var(--ink)",
+                    background: "transparent",
+                  }}
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.background = "var(--bg)")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.background = "transparent")
+                  }
                 >
                   <UserIcon className="w-3 h-3 group-hover:scale-110 transition-transform duration-200" />
                   Edit profile
@@ -195,7 +220,18 @@ export default async function AccountPage() {
 
                 <Link
                   href="/account/orders"
-                  className="text-xs border border-gray-200 dark:border-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition-all duration-200 flex items-center gap-1.5 text-black dark:text-white group"
+                  className="text-xs px-3 py-1.5 rounded-lg transition-all duration-200 flex items-center gap-1.5 group"
+                  style={{
+                    border: "1px solid var(--line)",
+                    color: "var(--ink)",
+                    background: "transparent",
+                  }}
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.background = "var(--bg)")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.background = "transparent")
+                  }
                 >
                   <Package className="w-3 h-3 group-hover:scale-110 transition-transform duration-200" />
                   All orders
@@ -204,7 +240,14 @@ export default async function AccountPage() {
             </div>
 
             <form action={logout} className="w-full sm:w-auto">
-              <button className="text-xs border border-gray-200 dark:border-gray-700 px-4 py-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-200 dark:hover:border-red-800 hover:text-red-600 dark:hover:text-red-400 transition-all duration-200 whitespace-nowrap w-full sm:w-auto flex items-center justify-center gap-1.5 group">
+              <button
+                className="text-xs px-4 py-2 rounded-lg transition-all duration-200 whitespace-nowrap w-full sm:w-auto flex items-center justify-center gap-1.5 group"
+                style={{
+                  border: "1px solid var(--line)",
+                  color: "var(--ink2)",
+                  background: "transparent",
+                }}
+              >
                 <LogOut className="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-200" />
                 Sign out
               </button>
@@ -214,71 +257,115 @@ export default async function AccountPage() {
 
         {/* Quick Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          {/* Orders */}
           <Link
             href="/account/orders"
-            className="bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-black dark:hover:border-white transition-all duration-300 hover:shadow-lg dark:hover:shadow-gray-900/50 hover:-translate-y-1 animate-slide-up group"
-            style={{ animationDelay: "0ms" }}
+            className="p-4 rounded-xl transition-all duration-300 hover:-translate-y-1 animate-slide-up group"
+            style={{
+              background: "var(--card)",
+              border: "1px solid var(--line)",
+              animationDelay: "0ms",
+            }}
           >
-            <div className="p-2 bg-gray-50 dark:bg-gray-800 rounded-lg w-fit group-hover:bg-gray-100 dark:group-hover:bg-gray-700 transition-colors duration-200">
-              <Package className="w-5 h-5 text-gray-400 group-hover:text-black dark:group-hover:text-white transition-colors duration-200" />
+            <div
+              className="p-2 rounded-lg w-fit transition-colors duration-200"
+              style={{ background: "var(--bg2)" }}
+            >
+              <Package className="w-5 h-5" style={{ color: "var(--ink2)" }} />
             </div>
-            <p className="text-2xl font-bold mt-3 text-black dark:text-white">
+            <p className="text-2xl font-bold mt-3" style={{ color: "var(--ink)" }}>
               {totalOrders || 0}
             </p>
-            <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-1">
+            <p
+              className="text-[10px] sm:text-xs uppercase tracking-wider mt-1"
+              style={{ color: "var(--ink2)" }}
+            >
               Orders
             </p>
           </Link>
 
+          {/* Wishlist — fixed: was using text-white which was invisible */}
           <Link
             href="/wishlist"
-            className="bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-black dark:hover:border-white transition-all duration-300 hover:shadow-lg dark:hover:shadow-gray-900/50 hover:-translate-y-1 animate-slide-up group"
-            style={{ animationDelay: "50ms" }}
+            className="p-4 rounded-xl transition-all duration-300 hover:-translate-y-1 animate-slide-up group"
+            style={{
+              background: "var(--card)",
+              border: "1px solid var(--line)",
+              animationDelay: "50ms",
+            }}
           >
-            <div className="p-2 bg-white/10 dark:bg-black/10 rounded-lg w-fit group-hover:bg-white/20 dark:group-hover:bg-black/20 transition-colors duration-200">
-              <Heart className="w-5 h-5 text-gray-400 group-hover:text-red-400 transition-colors duration-200" />
+            <div
+              className="p-2 rounded-lg w-fit transition-colors duration-200"
+              style={{ background: "var(--bg2)" }}
+            >
+              <Heart className="w-5 h-5 group-hover:text-red-400 transition-colors duration-200" style={{ color: "var(--ink2)" }} />
             </div>
-            <p className="text-2xl font-bold mt-3 text-white dark:text-white">
+            <p className="text-2xl font-bold mt-3" style={{ color: "var(--ink)" }}>
               {wishlistCount || 0}
             </p>
-            <p className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider mt-1">
+            <p
+              className="text-[10px] sm:text-xs uppercase tracking-wider mt-1"
+              style={{ color: "var(--ink2)" }}
+            >
               Wishlist
             </p>
           </Link>
 
-          {/* Cart Stat — now renders as a matching card */}
+          {/* Cart */}
           <div className="animate-slide-up" style={{ animationDelay: "100ms" }}>
             <CartStat />
           </div>
 
+          {/* Addresses */}
           <Link
             href="/account/addresses"
-            className="bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-black dark:hover:border-white transition-all duration-300 hover:shadow-lg dark:hover:shadow-gray-900/50 hover:-translate-y-1 animate-slide-up group"
-            style={{ animationDelay: "150ms" }}
+            className="p-4 rounded-xl transition-all duration-300 hover:-translate-y-1 animate-slide-up group"
+            style={{
+              background: "var(--card)",
+              border: "1px solid var(--line)",
+              animationDelay: "150ms",
+            }}
           >
-            <div className="p-2 bg-gray-50 dark:bg-gray-800 rounded-lg w-fit group-hover:bg-gray-100 dark:group-hover:bg-gray-700 transition-colors duration-200">
-              <MapPin className="w-5 h-5 text-gray-400 group-hover:text-black dark:group-hover:text-white transition-colors duration-200" />
+            <div
+              className="p-2 rounded-lg w-fit transition-colors duration-200"
+              style={{ background: "var(--bg2)" }}
+            >
+              <MapPin className="w-5 h-5" style={{ color: "var(--ink2)" }} />
             </div>
-            <p className="text-2xl font-bold mt-3 text-black dark:text-white">
+            <p className="text-2xl font-bold mt-3" style={{ color: "var(--ink)" }}>
               {addressCount}
             </p>
-            <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-1">
+            <p
+              className="text-[10px] sm:text-xs uppercase tracking-wider mt-1"
+              style={{ color: "var(--ink2)" }}
+            >
               Addresses
             </p>
           </Link>
 
+          {/* Reviews */}
           <Link
             href="/account/reviews"
-            className="bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-black dark:hover:border-white transition-all duration-300 hover:shadow-lg dark:hover:shadow-gray-900/50 hover:-translate-y-1 animate-slide-up group col-span-2 sm:col-span-1"
-            style={{ animationDelay: "200ms" }}
+            className="p-4 rounded-xl transition-all duration-300 hover:-translate-y-1 animate-slide-up group col-span-2 sm:col-span-1"
+            style={{
+              background: "var(--card)",
+              border: "1px solid var(--line)",
+              animationDelay: "200ms",
+            }}
           >
-            <div className="p-2 bg-gray-50 dark:bg-gray-800 rounded-lg w-fit group-hover:bg-gray-100 dark:group-hover:bg-gray-700 transition-colors duration-200">
-              <Star className="w-5 h-5 text-gray-400 group-hover:text-yellow-400 transition-colors duration-200" />
+            <div
+              className="p-2 rounded-lg w-fit transition-colors duration-200"
+              style={{ background: "var(--bg2)" }}
+            >
+              <Star className="w-5 h-5 group-hover:text-yellow-500 transition-colors duration-200" style={{ color: "var(--ink2)" }} />
             </div>
-            <p className="text-2xl font-bold mt-3 text-black dark:text-white">
+            <p className="text-2xl font-bold mt-3" style={{ color: "var(--ink)" }}>
               {reviewsCount || 0}
             </p>
-            <p className="text-[10px] sm:text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-1">
+            <p
+              className="text-[10px] sm:text-xs uppercase tracking-wider mt-1"
+              style={{ color: "var(--ink2)" }}
+            >
               Reviews
             </p>
           </Link>
@@ -286,16 +373,22 @@ export default async function AccountPage() {
 
         {/* Recent Orders */}
         <div
-          className="bg-white dark:bg-gray-900 p-5 sm:p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm animate-slide-up hover:shadow-md dark:hover:shadow-gray-900/50 transition-all duration-300"
-          style={{ animationDelay: "250ms" }}
+          className="p-5 sm:p-6 rounded-xl animate-slide-up transition-shadow duration-300"
+          style={{
+            background: "var(--card)",
+            border: "1px solid var(--line)",
+            boxShadow: "var(--shadow)",
+            animationDelay: "250ms",
+          }}
         >
           <div className="flex justify-between items-center mb-4">
-            <h2 className="font-bold text-lg text-black dark:text-white">
+            <h2 className="font-bold text-lg" style={{ color: "var(--ink)" }}>
               Recent Orders
             </h2>
             <Link
               href="/account/orders"
-              className="text-xs text-gray-500 dark:text-gray-400 hover:text-black dark:hover:text-white flex items-center gap-1 group transition-colors duration-200"
+              className="text-xs flex items-center gap-1 group transition-colors duration-200"
+              style={{ color: "var(--ink2)" }}
             >
               View all{" "}
               <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-200" />
@@ -305,41 +398,42 @@ export default async function AccountPage() {
           {orders?.length ? (
             <div className="space-y-1">
               {orders.map((order, index) => {
-                const canCancel = ["pending", "confirmed"].includes(
-                  order.status,
-                );
+                const canCancel = ["pending", "confirmed"].includes(order.status);
+                const sc = statusColors[order.status] || statusColors.returned;
                 return (
                   <div
                     key={order.id}
-                    className="flex flex-col sm:flex-row justify-between items-start sm:items-center py-3 px-2 sm:px-3 border-b border-gray-100 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/50 rounded-lg transition-colors duration-200 animate-fade-in gap-2 sm:gap-0"
-                    style={{ animationDelay: `${index * 50}ms` }}
+                    className="flex flex-col sm:flex-row justify-between items-start sm:items-center py-3 px-2 sm:px-3 last:border-0 rounded-lg transition-colors duration-200 animate-fade-in gap-2 sm:gap-0"
+                    style={{
+                      borderBottom: "1px solid var(--line)",
+                      animationDelay: `${index * 50}ms`,
+                    }}
                   >
                     <div className="min-w-0 w-full sm:w-auto">
                       <Link
                         href={`/account/orders/${order.order_number}`}
-                        className="font-medium text-sm hover:underline text-black dark:text-white"
+                        className="font-medium text-sm hover:underline"
+                        style={{ color: "var(--ink)" }}
                       >
                         {order.order_number}
                       </Link>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                        {new Date(order.created_at).toLocaleDateString(
-                          "en-US",
-                          {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          },
-                        )}
+                      <p className="text-xs mt-0.5" style={{ color: "var(--ink2)" }}>
+                        {new Date(order.created_at).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        })}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end">
                       <div className="text-right">
-                        <p className="font-medium text-sm text-black dark:text-white">
+                        <p className="font-medium text-sm" style={{ color: "var(--ink)" }}>
                           Tk{order.total}
                         </p>
                         <span
-                          className={`text-[10px] uppercase px-2 py-0.5 rounded font-medium inline-block mt-0.5 ${statusColor(order.status)}`}
+                          className="text-[10px] uppercase px-2 py-0.5 rounded font-medium inline-block mt-0.5"
+                          style={{ background: sc.bg, color: sc.color }}
                         >
                           {order.status}
                         </span>
@@ -358,15 +452,19 @@ export default async function AccountPage() {
             </div>
           ) : (
             <div className="text-center py-10 animate-fade-in">
-              <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Package className="w-8 h-8 text-gray-300 dark:text-gray-600" />
+              <div
+                className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                style={{ background: "var(--bg2)" }}
+              >
+                <Package className="w-8 h-8" style={{ color: "var(--ink2)", opacity: 0.5 }} />
               </div>
-              <p className="text-gray-500 dark:text-gray-400 text-sm">
+              <p className="text-sm" style={{ color: "var(--ink2)" }}>
                 No orders yet.
               </p>
               <Link
                 href="/products"
-                className="text-xs text-black dark:text-white underline mt-2 inline-flex items-center gap-1 justify-center mx-auto hover:no-underline transition-all duration-200"
+                className="text-xs underline mt-2 inline-flex items-center gap-1 justify-center mx-auto hover:no-underline transition-all duration-200"
+                style={{ color: "var(--ink)" }}
               >
                 <ShoppingBag className="w-3 h-3" />
                 Start shopping
@@ -376,7 +474,6 @@ export default async function AccountPage() {
         </div>
       </div>
 
-      {/* Inline keyframes */}
       <style>{`
         @keyframes fade-in {
           from { opacity: 0; }
