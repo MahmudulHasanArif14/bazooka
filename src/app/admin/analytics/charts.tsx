@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import {
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   BarChart,
   Bar,
   XAxis,
@@ -11,36 +11,42 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  AreaChart,
-  Area,
 } from "recharts";
 
-/* ============================================================ */
-/* Custom Tooltip — dark mode friendly                          */
-/* ============================================================ */
 function CustomTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
 
   return (
-    <div className="bg-[#141414] border border-white/10 rounded-lg px-3 py-2 shadow-2xl backdrop-blur-sm">
-      <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1.5">
+    <div
+      style={{
+        background: "var(--card)",
+        border: "1px solid var(--line)",
+        borderRadius: 10,
+        padding: "8px 12px",
+        boxShadow: "var(--shadow)",
+      }}
+    >
+      <p
+        style={{
+          font: "600 10px Archivo,sans-serif",
+          textTransform: "uppercase",
+          letterSpacing: "0.1em",
+          color: "var(--ink2)",
+          marginBottom: 6,
+        }}
+      >
         {label}
       </p>
       {payload.map((entry: any) => (
-        <div key={entry.dataKey} className="flex items-center gap-2 text-xs">
+        <div key={entry.dataKey} style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 2 }}>
           <span
-            className="w-2 h-2 rounded-full shrink-0"
-            style={{ backgroundColor: entry.color }}
+            style={{ width: 7, height: 7, borderRadius: "50%", background: entry.color, flexShrink: 0 }}
           />
-          <span className="text-gray-400 capitalize">
-            {String(entry.dataKey)
-              .replace(/([A-Z])/g, " $1")
-              .trim()}
-            :
+          <span style={{ font: "400 12px Archivo,sans-serif", color: "var(--ink2)", textTransform: "capitalize" }}>
+            {String(entry.dataKey).replace(/([A-Z])/g, " $1").trim()}:
           </span>
-          <span className="font-medium text-white tabular-nums">
-            {entry.dataKey === "revenue" ? "Tk" : ""}
-            {Number(entry.value).toLocaleString()}
+          <span style={{ font: "600 12px Archivo,sans-serif", color: "var(--ink)", fontVariantNumeric: "tabular-nums" }}>
+            {entry.dataKey === "revenue" ? "Tk" : ""}{Number(entry.value).toLocaleString()}
           </span>
         </div>
       ))}
@@ -48,98 +54,61 @@ function CustomTooltip({ active, payload, label }: any) {
   );
 }
 
-/* ============================================================ */
-/* Chart Card Wrapper                                            */
-/* ============================================================ */
 function ChartCard({
   title,
   subtitle,
   children,
-  accent,
   index = 0,
 }: {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
-  accent: "cyan" | "blue" | "purple" | "green";
   index?: number;
 }) {
-  const [isVisible, setIsVisible] = useState(false);
-
+  const [visible, setVisible] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setIsVisible(true), index * 120);
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setVisible(true), index * 100);
+    return () => clearTimeout(t);
   }, [index]);
-
-  const accentColors = {
-    cyan: {
-      glow: "bg-cyan-500/10",
-      dot: "bg-cyan-400",
-    },
-    blue: {
-      glow: "bg-blue-500/10",
-      dot: "bg-blue-400",
-    },
-    purple: {
-      glow: "bg-purple-500/10",
-      dot: "bg-purple-400",
-    },
-    green: {
-      glow: "bg-green-500/10",
-      dot: "bg-green-400",
-    },
-  };
-
-  const colors = accentColors[accent];
 
   return (
     <div
-      className={`bg-white/[0.03] border border-white/10 rounded-2xl p-5 md:p-6 transition-all duration-700 hover:border-white/20 relative overflow-hidden ${
-        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-      }`}
+      style={{
+        padding: 20,
+        borderRadius: 18,
+        background: "var(--bg)",
+        border: "1px solid var(--line)",
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : "translateY(12px)",
+        transition: "opacity 0.4s ease, transform 0.4s ease",
+      }}
     >
-      {/* Accent glow */}
-      <div
-        className={`absolute -top-20 -right-20 w-40 h-40 rounded-full ${colors.glow} blur-3xl pointer-events-none`}
-      />
-
-      {/* Header */}
-      <div className="relative flex items-center justify-between mb-5">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className={`w-1.5 h-1.5 rounded-full ${colors.dot}`} />
-            <h2 className="text-sm md:text-base font-semibold text-white tracking-tight">
-              {title}
-            </h2>
-          </div>
-          {subtitle && (
-            <p className="text-[10px] uppercase tracking-[0.2em] text-gray-500 ml-3.5">
-              {subtitle}
-            </p>
-          )}
-        </div>
+      <div style={{ marginBottom: 16 }}>
+        <span style={{ font: "700 15px Archivo,sans-serif", color: "var(--ink)", letterSpacing: "-0.01em" }}>
+          {title}
+        </span>
+        {subtitle && (
+          <span style={{ font: "400 12px Archivo,sans-serif", color: "var(--ink2)", marginLeft: 8 }}>
+            {subtitle}
+          </span>
+        )}
       </div>
-
-      {/* Chart */}
-      <div className="relative">{children}</div>
+      {children}
     </div>
   );
 }
 
-/* ============================================================ */
-/* Main Component                                                */
-/* ============================================================ */
 export default function AnalyticsCharts({ data }: { data: any[] }) {
   if (!data?.length) {
     return (
-      <div className="grid lg:grid-cols-2 gap-4 md:gap-6">
+      <div className="grid lg:grid-cols-2 gap-4">
         {[0, 1, 2, 3].map((i) => (
           <div
             key={i}
-            className="bg-white/[0.03] border border-white/10 rounded-2xl p-6"
+            style={{ padding: 20, borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)" }}
           >
-            <div className="h-4 w-24 bg-white/5 rounded mb-4 animate-pulse" />
-            <div className="h-[220px] md:h-[280px] bg-white/[0.02] rounded animate-pulse" />
+            <div style={{ height: 14, width: 80, background: "var(--line)", borderRadius: 6, marginBottom: 16 }} />
+            <div style={{ height: 220, background: "var(--bg2)", borderRadius: 10 }} />
           </div>
         ))}
       </div>
@@ -148,206 +117,84 @@ export default function AnalyticsCharts({ data }: { data: any[] }) {
 
   const axisStyle = {
     fontSize: 10,
-    fill: "#737373",
-    fontFamily: "var(--font-jost), system-ui, sans-serif",
+    fill: "#56625B",
+    fontFamily: "Archivo,sans-serif",
   };
 
-  const gridStyle = {
-    stroke: "rgba(255, 255, 255, 0.06)",
-    strokeDasharray: "3 3",
-  };
+  const gridColor = "rgba(13,43,32,0.08)";
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
-      {/* ============================================================ */}
-      {/* REVENUE */}
-      {/* ============================================================ */}
-      <ChartCard title="Revenue" subtitle="BDT" accent="cyan" index={0}>
-        <ResponsiveContainer width="100%" height={240}>
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <ChartCard title="Revenue" subtitle="BDT" index={0}>
+        <ResponsiveContainer width="100%" height={220}>
           <AreaChart data={data}>
             <defs>
-              <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#22d3ee" stopOpacity={0.4} />
-                <stop offset="100%" stopColor="#22d3ee" stopOpacity={0} />
+              <linearGradient id="revenueG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#0E5A3B" stopOpacity={0.18} />
+                <stop offset="100%" stopColor="#0E5A3B" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid {...gridStyle} vertical={false} />
-            <XAxis
-              dataKey="date"
-              tick={axisStyle}
-              axisLine={false}
-              tickLine={false}
-              interval="preserveStartEnd"
-            />
-            <YAxis
-              tick={axisStyle}
-              axisLine={false}
-              tickLine={false}
-              width={40}
-            />
-            <Tooltip
-              content={<CustomTooltip />}
-              cursor={{ stroke: "rgba(255,255,255,0.1)" }}
-            />
-            <Area
-              type="monotone"
-              dataKey="revenue"
-              stroke="#22d3ee"
-              strokeWidth={2}
-              fill="url(#revenueGradient)"
-              dot={false}
-              activeDot={{
-                r: 4,
-                fill: "#22d3ee",
-                stroke: "#0a0a0a",
-                strokeWidth: 2,
-              }}
-            />
+            <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="date" tick={axisStyle} axisLine={false} tickLine={false} interval="preserveStartEnd" />
+            <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={40} />
+            <Tooltip content={<CustomTooltip />} cursor={{ stroke: gridColor }} />
+            <Area type="monotone" dataKey="revenue" stroke="#0E5A3B" strokeWidth={2} fill="url(#revenueG)" dot={false}
+              activeDot={{ r: 4, fill: "#0E5A3B", stroke: "#EEECE8", strokeWidth: 2 }} />
           </AreaChart>
         </ResponsiveContainer>
       </ChartCard>
 
-      {/* ============================================================ */}
-      {/* VISITORS */}
-      {/* ============================================================ */}
-      <ChartCard
-        title="Visitors"
-        subtitle="Unique per day"
-        accent="blue"
-        index={1}
-      >
-        <ResponsiveContainer width="100%" height={240}>
+      <ChartCard title="Visitors" subtitle="Unique per day" index={1}>
+        <ResponsiveContainer width="100%" height={220}>
           <AreaChart data={data}>
             <defs>
-              <linearGradient id="visitorsGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.4} />
-                <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
+              <linearGradient id="visitorsG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#8B4A32" stopOpacity={0.15} />
+                <stop offset="100%" stopColor="#8B4A32" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid {...gridStyle} vertical={false} />
-            <XAxis
-              dataKey="date"
-              tick={axisStyle}
-              axisLine={false}
-              tickLine={false}
-              interval="preserveStartEnd"
-            />
-            <YAxis
-              tick={axisStyle}
-              axisLine={false}
-              tickLine={false}
-              width={40}
-            />
-            <Tooltip
-              content={<CustomTooltip />}
-              cursor={{ stroke: "rgba(255,255,255,0.1)" }}
-            />
-            <Area
-              type="monotone"
-              dataKey="visitors"
-              stroke="#3b82f6"
-              strokeWidth={2}
-              fill="url(#visitorsGradient)"
-              dot={false}
-              activeDot={{
-                r: 4,
-                fill: "#3b82f6",
-                stroke: "#0a0a0a",
-                strokeWidth: 2,
-              }}
-            />
+            <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="date" tick={axisStyle} axisLine={false} tickLine={false} interval="preserveStartEnd" />
+            <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={40} />
+            <Tooltip content={<CustomTooltip />} cursor={{ stroke: gridColor }} />
+            <Area type="monotone" dataKey="visitors" stroke="#8B4A32" strokeWidth={2} fill="url(#visitorsG)" dot={false}
+              activeDot={{ r: 4, fill: "#8B4A32", stroke: "#EEECE8", strokeWidth: 2 }} />
           </AreaChart>
         </ResponsiveContainer>
       </ChartCard>
 
-      {/* ============================================================ */}
-      {/* ORDERS */}
-      {/* ============================================================ */}
-      <ChartCard
-        title="Orders"
-        subtitle="Placed per day"
-        accent="purple"
-        index={2}
-      >
-        <ResponsiveContainer width="100%" height={240}>
+      <ChartCard title="Orders" subtitle="Placed per day" index={2}>
+        <ResponsiveContainer width="100%" height={220}>
           <BarChart data={data}>
             <defs>
-              <linearGradient id="ordersGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#a855f7" stopOpacity={1} />
-                <stop offset="100%" stopColor="#a855f7" stopOpacity={0.5} />
+              <linearGradient id="ordersG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F2C232" stopOpacity={1} />
+                <stop offset="100%" stopColor="#F2C232" stopOpacity={0.5} />
               </linearGradient>
             </defs>
-            <CartesianGrid {...gridStyle} vertical={false} />
-            <XAxis
-              dataKey="date"
-              tick={axisStyle}
-              axisLine={false}
-              tickLine={false}
-              interval="preserveStartEnd"
-            />
-            <YAxis
-              tick={axisStyle}
-              axisLine={false}
-              tickLine={false}
-              width={40}
-              allowDecimals={false}
-            />
-            <Tooltip
-              content={<CustomTooltip />}
-              cursor={{ fill: "rgba(255,255,255,0.03)" }}
-            />
-            <Bar
-              dataKey="orders"
-              fill="url(#ordersGradient)"
-              radius={[6, 6, 0, 0]}
-              maxBarSize={40}
-            />
+            <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="date" tick={axisStyle} axisLine={false} tickLine={false} interval="preserveStartEnd" />
+            <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={40} allowDecimals={false} />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: gridColor }} />
+            <Bar dataKey="orders" fill="url(#ordersG)" radius={[5, 5, 0, 0]} maxBarSize={36} />
           </BarChart>
         </ResponsiveContainer>
       </ChartCard>
 
-      {/* ============================================================ */}
-      {/* PAGE VIEWS */}
-      {/* ============================================================ */}
-      <ChartCard
-        title="Page Views"
-        subtitle="Total per day"
-        accent="green"
-        index={3}
-      >
-        <ResponsiveContainer width="100%" height={240}>
+      <ChartCard title="Page Views" subtitle="Total per day" index={3}>
+        <ResponsiveContainer width="100%" height={220}>
           <BarChart data={data}>
             <defs>
-              <linearGradient id="viewsGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity={1} />
-                <stop offset="100%" stopColor="#10b981" stopOpacity={0.5} />
+              <linearGradient id="viewsG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#56625B" stopOpacity={0.7} />
+                <stop offset="100%" stopColor="#56625B" stopOpacity={0.25} />
               </linearGradient>
             </defs>
-            <CartesianGrid {...gridStyle} vertical={false} />
-            <XAxis
-              dataKey="date"
-              tick={axisStyle}
-              axisLine={false}
-              tickLine={false}
-              interval="preserveStartEnd"
-            />
-            <YAxis
-              tick={axisStyle}
-              axisLine={false}
-              tickLine={false}
-              width={40}
-              allowDecimals={false}
-            />
-            <Tooltip
-              content={<CustomTooltip />}
-              cursor={{ fill: "rgba(255,255,255,0.03)" }}
-            />
-            <Bar
-              dataKey="pageViews"
-              fill="url(#viewsGradient)"
-              radius={[6, 6, 0, 0]}
-              maxBarSize={40}
-            />
+            <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="date" tick={axisStyle} axisLine={false} tickLine={false} interval="preserveStartEnd" />
+            <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={40} allowDecimals={false} />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: gridColor }} />
+            <Bar dataKey="pageViews" fill="url(#viewsG)" radius={[5, 5, 0, 0]} maxBarSize={36} />
           </BarChart>
         </ResponsiveContainer>
       </ChartCard>

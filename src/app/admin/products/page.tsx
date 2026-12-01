@@ -6,7 +6,6 @@ import {
   Edit,
   Eye,
   Package,
-  Sparkles,
   Star,
   ExternalLink,
 } from "lucide-react";
@@ -31,464 +30,390 @@ export default async function AdminProductsPage() {
   const activeProducts = products?.filter((p: any) => p.is_active).length || 0;
   const featuredProducts = products?.filter((p: any) => p.featured).length || 0;
 
-  // Compute stock status helper
-  const stockInfo = (product: any) => {
-    const totalStock =
-      product.product_variants?.reduce(
-        (sum: number, v: any) => sum + (v.stock_quantity || 0),
-        0,
-      ) || 0;
+  const getStockQty = (product: any): number =>
+    product.product_variants?.reduce(
+      (sum: number, v: any) => sum + (v.stock_quantity || 0),
+      0,
+    ) || 0;
 
-    if (totalStock === 0) {
-      return {
-        label: "Out",
-        className: "text-red-400",
-      };
-    }
-    if (totalStock < 10) {
-      return {
-        label: "Low",
-        className: "text-yellow-400",
-      };
-    }
-    return {
-      label: "In stock",
-      className: "text-green-400",
-    };
+  const getStockLabel = (qty: number): { label: string; color: string } => {
+    if (qty === 0) return { label: "Out", color: "#C0392B" };
+    if (qty < 10) return { label: "Low", color: "#B8911A" };
+    return { label: "In Stock", color: "#0E5A3B" };
   };
 
   return (
-    <div className="bg-[#0a0a0a] min-h-screen text-white relative overflow-hidden">
-      {/* Ambient glows */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-40 left-1/4 w-[500px] h-[500px] rounded-full bg-cyan-500/10 blur-[130px]" />
-        <div className="absolute top-1/2 -right-40 w-[600px] h-[600px] rounded-full bg-blue-500/10 blur-[150px]" />
-      </div>
+    <div style={{ padding: "clamp(16px,3vw,32px)", display: "flex", flexDirection: "column", gap: 20 }}>
+      {/* Header */}
+      <FadeIn y={16}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap" }}>
+          <div>
+            <p style={{ font: "500 12px Archivo,sans-serif", color: "var(--ink2)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 6 }}>
+              Catalog
+            </p>
+            <h1 style={{ font: "800 clamp(20px,2.5vw,28px)/1.1 Archivo,sans-serif", fontStretch: "115%", letterSpacing: "-0.02em", color: "var(--ink)", margin: 0 }}>
+              Products
+            </h1>
+            <p style={{ font: "400 13px Archivo,sans-serif", color: "var(--ink2)", marginTop: 4 }}>
+              Manage your product catalog
+            </p>
+          </div>
 
-      <div className="relative p-6 md:p-8 space-y-6 md:space-y-8">
-        {/* ============================================================ */}
-        {/* HEADER */}
-        {/* ============================================================ */}
-        <FadeIn y={20}>
-          <div className="flex justify-between items-start md:items-center gap-4 flex-wrap">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/[0.03] mb-3">
-                <Sparkles className="w-3 h-3 text-cyan-400" />
-                <span className="text-[10px] uppercase tracking-[0.25em] text-gray-400">
-                  Catalog
-                </span>
+          <Link
+            href="/admin/products/new"
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 8,
+              height: 44, padding: "0 20px", borderRadius: 999,
+              background: "var(--ink)", color: "var(--bg)",
+              font: "600 11px Archivo,sans-serif",
+              textTransform: "uppercase", letterSpacing: "0.1em",
+              textDecoration: "none", flexShrink: 0,
+            }}
+          >
+            <Plus style={{ width: 15, height: 15 }} />
+            Add Product
+          </Link>
+        </div>
+      </FadeIn>
+
+      {/* Stats */}
+      <FadeIn y={16} delay={0.05}>
+        <div className="grid grid-cols-3 gap-3">
+          {[
+            { label: "Total", value: totalProducts, iconBg: "rgba(13,43,32,0.08)", iconColor: "#56625B", icon: Package },
+            { label: "Active", value: activeProducts, iconBg: "rgba(14,90,59,0.10)", iconColor: "#0E5A3B", icon: Eye },
+            { label: "Featured", value: featuredProducts, iconBg: "rgba(242,194,50,0.14)", iconColor: "#B8911A", icon: Star },
+          ].map(({ label, value, iconBg, iconColor, icon: Icon }) => (
+            <div
+              key={label}
+              style={{ padding: "16px 18px", borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)" }}
+            >
+              <div style={{ width: 32, height: 32, borderRadius: 9, background: iconBg, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 10 }}>
+                <Icon style={{ width: 15, height: 15, color: iconColor }} />
               </div>
-              <h1
-                className="text-3xl md:text-4xl font-bold tracking-tight"
-              >
-                Products
-              </h1>
-              <p className="text-gray-400 mt-1 text-sm">
-                Manage your product catalog
+              <p style={{ font: "800 22px/1 Archivo,sans-serif", fontStretch: "115%", letterSpacing: "-0.03em", color: "var(--ink)", fontVariantNumeric: "tabular-nums", margin: "0 0 4px" }}>
+                {value}
+              </p>
+              <p style={{ font: "500 11px Archivo,sans-serif", color: "var(--ink2)", textTransform: "uppercase", letterSpacing: "0.08em", margin: 0 }}>
+                {label}
               </p>
             </div>
+          ))}
+        </div>
+      </FadeIn>
 
+      {/* Products table / empty state */}
+      {totalProducts > 0 ? (
+        <>
+          {/* Desktop table */}
+          <FadeIn y={16} delay={0.1}>
+            <div
+              className="hidden md:block"
+              style={{ borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)", overflow: "hidden" }}
+            >
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ borderBottom: "1px solid var(--line)" }}>
+                      {["Product", "Category", "Price", "Stock", "Status", ""].map((h, i) => (
+                        <th
+                          key={i}
+                          style={{
+                            padding: "12px 16px",
+                            font: "600 10px Archivo,sans-serif",
+                            textTransform: "uppercase",
+                            letterSpacing: "0.1em",
+                            color: "var(--ink2)",
+                            textAlign: i === 5 ? "right" : "left",
+                            background: "var(--bg2)",
+                          }}
+                        >
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {products?.map((product: any, idx: number) => {
+                      const primaryImage =
+                        product.product_images?.find((i: any) => i.is_primary)?.image_url ||
+                        product.product_images?.[0]?.image_url;
+                      const qty = getStockQty(product);
+                      const stock = getStockLabel(qty);
+
+                      return (
+                        <tr
+                          key={product.id}
+                          style={{ borderBottom: idx < (products?.length ?? 0) - 1 ? "1px solid var(--line)" : "none" }}
+                        >
+                          {/* Product */}
+                          <td style={{ padding: "12px 16px" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                              <div style={{
+                                width: 44, height: 44, borderRadius: 10, overflow: "hidden",
+                                background: "var(--bg2)", border: "1px solid var(--line)",
+                                flexShrink: 0, position: "relative",
+                              }}>
+                                {primaryImage ? (
+                                  <Image src={primaryImage} alt={product.name} fill sizes="44px" className="object-cover" />
+                                ) : (
+                                  <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                    <Package style={{ width: 18, height: 18, color: "var(--ink2)" }} />
+                                  </div>
+                                )}
+                              </div>
+                              <div style={{ minWidth: 0 }}>
+                                <Link
+                                  href={`/admin/products/${product.id}`}
+                                  style={{
+                                    font: "500 13px Archivo,sans-serif",
+                                    color: "var(--ink)",
+                                    textDecoration: "none",
+                                    display: "block",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    whiteSpace: "nowrap",
+                                    maxWidth: 200,
+                                  }}
+                                >
+                                  {product.name}
+                                </Link>
+                                <p style={{ font: "400 11px/1 Archivo,sans-serif", color: "var(--ink2)", margin: "3px 0 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 200, fontVariantLigatures: "none" }}>
+                                  {product.slug}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Category */}
+                          <td style={{ padding: "12px 16px", font: "400 13px Archivo,sans-serif", color: "var(--ink2)" }}>
+                            {product.categories?.name || "—"}
+                          </td>
+
+                          {/* Price */}
+                          <td style={{ padding: "12px 16px", font: "600 13px Archivo,sans-serif", color: "var(--ink)", fontVariantNumeric: "tabular-nums" }}>
+                            Tk{product.base_price}
+                          </td>
+
+                          {/* Stock */}
+                          <td style={{ padding: "12px 16px" }}>
+                            <span style={{ font: "700 13px Archivo,sans-serif", color: stock.color, fontVariantNumeric: "tabular-nums" }}>
+                              {qty}
+                            </span>
+                            <span style={{ font: "400 11px Archivo,sans-serif", color: stock.color, marginLeft: 5 }}>
+                              {stock.label}
+                            </span>
+                          </td>
+
+                          {/* Status */}
+                          <td style={{ padding: "12px 16px" }}>
+                            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                              <span style={{
+                                font: "600 10px Archivo,sans-serif",
+                                textTransform: "uppercase",
+                                letterSpacing: "0.08em",
+                                padding: "3px 9px",
+                                borderRadius: 999,
+                                background: product.is_active ? "rgba(14,90,59,0.10)" : "rgba(13,43,32,0.06)",
+                                color: product.is_active ? "#0E5A3B" : "#56625B",
+                              }}>
+                                {product.is_active ? "Active" : "Draft"}
+                              </span>
+                              {product.featured && (
+                                <span style={{
+                                  font: "600 10px Archivo,sans-serif",
+                                  textTransform: "uppercase",
+                                  letterSpacing: "0.08em",
+                                  padding: "3px 9px",
+                                  borderRadius: 999,
+                                  background: "rgba(242,194,50,0.14)",
+                                  color: "#B8911A",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: 4,
+                                }}>
+                                  <Star style={{ width: 9, height: 9 }} />
+                                  Featured
+                                </span>
+                              )}
+                            </div>
+                          </td>
+
+                          {/* Actions */}
+                          <td style={{ padding: "12px 16px" }}>
+                            <div style={{ display: "flex", justifyContent: "flex-end", gap: 6 }}>
+                              <Link
+                                href={`/admin/products/${product.id}`}
+                                title="Edit"
+                                style={{ width: 32, height: 32, borderRadius: 9, border: "1px solid var(--line)", background: "var(--card)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--ink2)", textDecoration: "none" }}
+                              >
+                                <Edit style={{ width: 14, height: 14 }} />
+                              </Link>
+                              <Link
+                                href={`/products/${product.slug}`}
+                                target="_blank"
+                                title="View on store"
+                                style={{ width: 32, height: 32, borderRadius: 9, border: "1px solid var(--line)", background: "var(--card)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--ink2)", textDecoration: "none" }}
+                              >
+                                <Eye style={{ width: 14, height: 14 }} />
+                              </Link>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </FadeIn>
+
+          {/* Mobile cards */}
+          <div className="md:hidden" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {products?.map((product: any) => {
+              const primaryImage =
+                product.product_images?.find((i: any) => i.is_primary)?.image_url ||
+                product.product_images?.[0]?.image_url;
+              const qty = getStockQty(product);
+              const stock = getStockLabel(qty);
+
+              return (
+                <div
+                  key={product.id}
+                  style={{ padding: 16, borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)" }}
+                >
+                  <div style={{ display: "flex", gap: 12, marginBottom: 14 }}>
+                    <div style={{ width: 52, height: 52, borderRadius: 12, overflow: "hidden", background: "var(--bg2)", border: "1px solid var(--line)", flexShrink: 0, position: "relative" }}>
+                      {primaryImage ? (
+                        <Image src={primaryImage} alt={product.name} fill sizes="52px" className="object-cover" />
+                      ) : (
+                        <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                          <Package style={{ width: 20, height: 20, color: "var(--ink2)" }} />
+                        </div>
+                      )}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <Link
+                        href={`/admin/products/${product.id}`}
+                        style={{ font: "500 14px Archivo,sans-serif", color: "var(--ink)", textDecoration: "none", display: "block" }}
+                      >
+                        {product.name}
+                      </Link>
+                      <p style={{ font: "400 12px Archivo,sans-serif", color: "var(--ink2)", margin: "3px 0 0" }}>
+                        {product.categories?.name || "—"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, padding: "10px 0", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }}>
+                    <div>
+                      <p style={{ font: "500 10px Archivo,sans-serif", color: "var(--ink2)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 4 }}>Price</p>
+                      <p style={{ font: "700 14px Archivo,sans-serif", color: "var(--ink)", fontVariantNumeric: "tabular-nums", margin: 0 }}>Tk{product.base_price}</p>
+                    </div>
+                    <div>
+                      <p style={{ font: "500 10px Archivo,sans-serif", color: "var(--ink2)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 4 }}>Stock</p>
+                      <p style={{ font: "700 14px Archivo,sans-serif", color: stock.color, fontVariantNumeric: "tabular-nums", margin: 0 }}>{qty} <span style={{ font: "400 11px Archivo,sans-serif" }}>{stock.label}</span></p>
+                    </div>
+                  </div>
+
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", padding: "10px 0" }}>
+                    <span style={{
+                      font: "600 10px Archivo,sans-serif",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.08em",
+                      padding: "3px 9px",
+                      borderRadius: 999,
+                      background: product.is_active ? "rgba(14,90,59,0.10)" : "rgba(13,43,32,0.06)",
+                      color: product.is_active ? "#0E5A3B" : "#56625B",
+                    }}>
+                      {product.is_active ? "Active" : "Draft"}
+                    </span>
+                    {product.featured && (
+                      <span style={{
+                        font: "600 10px Archivo,sans-serif",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.08em",
+                        padding: "3px 9px",
+                        borderRadius: 999,
+                        background: "rgba(242,194,50,0.14)",
+                        color: "#B8911A",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                      }}>
+                        <Star style={{ width: 9, height: 9 }} />
+                        Featured
+                      </span>
+                    )}
+                  </div>
+
+                  <div style={{ display: "flex", gap: 8, paddingTop: 10, borderTop: "1px solid var(--line)" }}>
+                    <Link
+                      href={`/admin/products/${product.id}`}
+                      style={{
+                        flex: 1,
+                        display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6,
+                        height: 36, borderRadius: 999,
+                        background: "var(--ink)", color: "var(--bg)",
+                        font: "600 10px Archivo,sans-serif",
+                        textTransform: "uppercase", letterSpacing: "0.1em",
+                        textDecoration: "none",
+                      }}
+                    >
+                      <Edit style={{ width: 12, height: 12 }} />
+                      Edit
+                    </Link>
+                    <Link
+                      href={`/products/${product.slug}`}
+                      target="_blank"
+                      style={{
+                        flex: 1,
+                        display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6,
+                        height: 36, borderRadius: 999,
+                        border: "1px solid var(--line)", background: "var(--card)", color: "var(--ink2)",
+                        font: "600 10px Archivo,sans-serif",
+                        textTransform: "uppercase", letterSpacing: "0.1em",
+                        textDecoration: "none",
+                      }}
+                    >
+                      <ExternalLink style={{ width: 12, height: 12 }} />
+                      View
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      ) : (
+        <FadeIn y={16} delay={0.1}>
+          <div style={{ padding: "60px 24px", borderRadius: 18, background: "var(--bg)", border: "1px solid var(--line)", textAlign: "center" }}>
+            <div style={{ width: 60, height: 60, borderRadius: 18, background: "var(--bg2)", border: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+              <Package style={{ width: 24, height: 24, color: "var(--ink2)" }} />
+            </div>
+            <h2 style={{ font: "800 22px/1.1 Archivo,sans-serif", fontStretch: "115%", letterSpacing: "-0.02em", color: "var(--ink)", margin: "0 0 10px" }}>
+              No products yet
+            </h2>
+            <p style={{ font: "400 13px/1.6 Archivo,sans-serif", color: "var(--ink2)", maxWidth: 320, margin: "0 auto 24px" }}>
+              Start building your catalog by adding your first product.
+            </p>
             <Link
               href="/admin/products/new"
-              className="group inline-flex items-center gap-2 bg-white text-black px-5 py-3 rounded-lg text-xs tracking-[0.2em] font-medium hover:bg-gray-200 transition-all duration-300"
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 8,
+                height: 44, padding: "0 24px", borderRadius: 999,
+                background: "var(--ink)", color: "var(--bg)",
+                font: "600 11px Archivo,sans-serif",
+                textTransform: "uppercase", letterSpacing: "0.1em",
+                textDecoration: "none",
+              }}
             >
-              <Plus className="w-4 h-4" />
-              ADD PRODUCT
+              <Plus style={{ width: 15, height: 15 }} />
+              Add Your First Product
             </Link>
           </div>
         </FadeIn>
-
-        {/* ============================================================ */}
-        {/* STATS */}
-        {/* ============================================================ */}
-        <FadeIn y={20} delay={0.05}>
-          <div className="grid grid-cols-3 gap-3 md:gap-4">
-            <StatMini
-              label="Total"
-              value={totalProducts}
-              accent="cyan"
-              icon={Package}
-            />
-            <StatMini
-              label="Active"
-              value={activeProducts}
-              accent="green"
-              icon={Sparkles}
-            />
-            <StatMini
-              label="Featured"
-              value={featuredProducts}
-              accent="amber"
-              icon={Star}
-            />
-          </div>
-        </FadeIn>
-
-        {/* ============================================================ */}
-        {/* PRODUCTS */}
-        {/* ============================================================ */}
-        {totalProducts > 0 ? (
-          <>
-            {/* ---------- Desktop Table ---------- */}
-            <FadeIn y={20} delay={0.1}>
-              <div className="hidden md:block bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="border-b border-white/5 bg-white/[0.02]">
-                      <tr>
-                        <Th>Product</Th>
-                        <Th>Category</Th>
-                        <Th>Price</Th>
-                        <Th>Stock</Th>
-                        <Th>Status</Th>
-                        <Th align="right">Actions</Th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/5">
-                      {products?.map((product: any) => {
-                        const primaryImage =
-                          product.product_images?.find((i: any) => i.is_primary)
-                            ?.image_url ||
-                          product.product_images?.[0]?.image_url;
-
-                        const totalStock =
-                          product.product_variants?.reduce(
-                            (sum: number, v: any) =>
-                              sum + (v.stock_quantity || 0),
-                            0,
-                          ) || 0;
-
-                        const stock = stockInfo(product);
-
-                        return (
-                          <tr
-                            key={product.id}
-                            className="hover:bg-white/[0.02] transition-colors duration-200 group"
-                          >
-                            {/* Product */}
-                            <td className="p-4">
-                              <div className="flex items-center gap-3">
-                                <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-white/5 border border-white/10 shrink-0">
-                                  {primaryImage ? (
-                                    <Image
-                                      src={primaryImage}
-                                      alt={product.name}
-                                      fill
-                                      sizes="48px"
-                                      className="object-cover"
-                                    />
-                                  ) : (
-                                    <div className="w-full h-full flex items-center justify-center">
-                                      <Package className="w-5 h-5 text-gray-600" />
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="min-w-0">
-                                  <Link
-                                    href={`/admin/products/${product.id}`}
-                                    className="font-medium text-sm text-white hover:underline underline-offset-4 decoration-white/40 transition truncate block max-w-[200px]"
-                                  >
-                                    {product.name}
-                                  </Link>
-                                  <p className="text-xs text-gray-500 font-mono mt-0.5 truncate max-w-[200px]">
-                                    {product.slug}
-                                  </p>
-                                </div>
-                              </div>
-                            </td>
-
-                            {/* Category */}
-                            <td className="p-4 text-sm text-gray-400">
-                              {product.categories?.name || "—"}
-                            </td>
-
-                            {/* Price */}
-                            <td className="p-4 text-sm font-semibold text-white tabular-nums">
-                              Tk{product.base_price}
-                            </td>
-
-                            {/* Stock */}
-                            <td className="p-4">
-                              <span
-                                className={`text-sm font-bold tabular-nums ${stock.className}`}
-                              >
-                                {totalStock}
-                              </span>
-                            </td>
-
-                            {/* Status */}
-                            <td className="p-4">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                {product.is_active ? (
-                                  <span className="inline-flex items-center text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full border bg-green-500/10 text-green-300 border-green-500/20 font-medium">
-                                    Active
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full border bg-white/5 text-gray-400 border-white/10 font-medium">
-                                    Draft
-                                  </span>
-                                )}
-                                {product.featured && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full border bg-amber-500/10 text-amber-300 border-amber-500/20 font-medium">
-                                    <Star className="w-2.5 h-2.5" />
-                                    Featured
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-
-                            {/* Actions */}
-                            <td className="p-4">
-                              <div className="flex items-center justify-end gap-2">
-                                <Link
-                                  href={`/admin/products/${product.id}`}
-                                  className="p-2 rounded-lg text-gray-500 hover:text-white hover:bg-white/5 transition-all duration-300"
-                                  title="Edit"
-                                >
-                                  <Edit className="w-4 h-4" />
-                                </Link>
-                                <Link
-                                  href={`/products/${product.slug}`}
-                                  target="_blank"
-                                  className="p-2 rounded-lg text-gray-500 hover:text-white hover:bg-white/5 transition-all duration-300"
-                                  title="View on store"
-                                >
-                                  <Eye className="w-4 h-4" />
-                                </Link>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </FadeIn>
-
-            {/* ---------- Mobile Cards ---------- */}
-            <div className="md:hidden space-y-3">
-              {products?.map((product: any) => {
-                const primaryImage =
-                  product.product_images?.find((i: any) => i.is_primary)
-                    ?.image_url || product.product_images?.[0]?.image_url;
-
-                const totalStock =
-                  product.product_variants?.reduce(
-                    (sum: number, v: any) => sum + (v.stock_quantity || 0),
-                    0,
-                  ) || 0;
-
-                const stock = stockInfo(product);
-
-                return (
-                  <div
-                    key={product.id}
-                    className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 transition-all duration-300 hover:border-white/25"
-                  >
-                    {/* Header */}
-                    <div className="flex items-start gap-3 mb-4">
-                      <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-white/5 border border-white/10 shrink-0">
-                        {primaryImage ? (
-                          <Image
-                            src={primaryImage}
-                            alt={product.name}
-                            fill
-                            sizes="56px"
-                            className="object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <Package className="w-6 h-6 text-gray-600" />
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        <Link
-                          href={`/admin/products/${product.id}`}
-                          className="font-medium text-sm text-white hover:underline underline-offset-4 decoration-white/40 transition line-clamp-2"
-                        >
-                          {product.name}
-                        </Link>
-                        <p className="text-xs text-gray-500 mt-0.5">
-                          {product.categories?.name || "—"}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Details */}
-                    <div className="grid grid-cols-2 gap-3 py-3 border-y border-white/5 text-xs">
-                      <div>
-                        <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">
-                          Price
-                        </p>
-                        <p className="text-white font-semibold tabular-nums">
-                          Tk{product.base_price}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">
-                          Stock
-                        </p>
-                        <p
-                          className={`font-bold tabular-nums ${stock.className}`}
-                        >
-                          {totalStock}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Badges */}
-                    <div className="flex items-center gap-2 flex-wrap py-3">
-                      {product.is_active ? (
-                        <span className="inline-flex items-center text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border bg-green-500/10 text-green-300 border-green-500/20 font-medium">
-                          Active
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border bg-white/5 text-gray-400 border-white/10 font-medium">
-                          Draft
-                        </span>
-                      )}
-                      {product.featured && (
-                        <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/10 text-amber-300 border-amber-500/20 font-medium">
-                          <Star className="w-2.5 h-2.5" />
-                          Featured
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex items-center gap-2 pt-3 border-t border-white/5">
-                      <Link
-                        href={`/admin/products/${product.id}`}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 bg-white text-black hover:bg-gray-200 px-3 py-2 rounded-lg text-[10px] uppercase tracking-wider font-medium transition-all duration-300"
-                      >
-                        <Edit className="w-3 h-3" />
-                        Edit
-                      </Link>
-                      <Link
-                        href={`/products/${product.slug}`}
-                        target="_blank"
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 border border-white/10 text-gray-400 hover:text-white hover:border-white/25 hover:bg-white/5 px-3 py-2 rounded-lg text-[10px] uppercase tracking-wider font-medium transition-all duration-300"
-                      >
-                        <ExternalLink className="w-3 h-3" />
-                        View
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </>
-        ) : (
-          <FadeIn y={20} delay={0.1}>
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-12 text-center">
-              <div className="relative inline-flex mb-6">
-                <div className="absolute inset-0 bg-cyan-500/20 rounded-full blur-2xl" />
-                <div className="relative w-20 h-20 rounded-3xl bg-white/[0.03] border border-white/10 flex items-center justify-center">
-                  <Package className="w-8 h-8 text-cyan-400" />
-                </div>
-              </div>
-
-              <h2
-                className="text-2xl md:text-3xl font-bold mb-3"
-              >
-                No products yet
-              </h2>
-
-              <p className="text-sm text-gray-400 mb-8 max-w-md mx-auto leading-relaxed">
-                Start building your catalog by adding your first product.
-              </p>
-
-              <Link
-                href="/admin/products/new"
-                className="inline-flex items-center gap-2 bg-white text-black px-6 py-3.5 rounded-xl text-xs tracking-[0.2em] font-medium hover:bg-gray-200 transition-all duration-300"
-              >
-                <Plus className="w-4 h-4" />
-                ADD YOUR FIRST PRODUCT
-              </Link>
-            </div>
-          </FadeIn>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* ============================================================ */
-/* Table Header Cell                                             */
-/* ============================================================ */
-function Th({
-  children,
-  align = "left",
-}: {
-  children: React.ReactNode;
-  align?: "left" | "right";
-}) {
-  return (
-    <th
-      className={`p-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-500 text-${align}`}
-    >
-      {children}
-    </th>
-  );
-}
-
-/* ============================================================ */
-/* Stat Mini                                                     */
-/* ============================================================ */
-function StatMini({
-  label,
-  value,
-  accent,
-  icon: Icon,
-}: {
-  label: string;
-  value: number;
-  accent: "cyan" | "green" | "amber";
-  icon: any;
-}) {
-  const accents = {
-    cyan: {
-      bg: "bg-cyan-500/10",
-      border: "border-cyan-500/20",
-      text: "text-cyan-400",
-      glow: "bg-cyan-500/10",
-    },
-    green: {
-      bg: "bg-green-500/10",
-      border: "border-green-500/20",
-      text: "text-green-400",
-      glow: "bg-green-500/10",
-    },
-    amber: {
-      bg: "bg-amber-500/10",
-      border: "border-amber-500/20",
-      text: "text-amber-400",
-      glow: "bg-amber-500/10",
-    },
-  };
-  const colors = accents[accent];
-
-  return (
-    <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 transition-all duration-300 hover:border-white/25 hover:bg-white/[0.05] relative overflow-hidden group">
-      <div
-        className={`absolute -top-12 -right-12 w-24 h-24 rounded-full ${colors.glow} blur-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
-      />
-      <div className="relative">
-        <div
-          className={`w-8 h-8 rounded-lg ${colors.bg} border ${colors.border} flex items-center justify-center mb-3 transition-transform duration-300 group-hover:scale-110`}
-        >
-          <Icon className={`w-3.5 h-3.5 ${colors.text}`} />
-        </div>
-        <p className="text-xl md:text-2xl font-bold text-white tabular-nums">
-          {value}
-        </p>
-        <p className="text-[10px] text-gray-500 uppercase tracking-[0.2em] mt-1">
-          {label}
-        </p>
-      </div>
+      )}
     </div>
   );
 }
