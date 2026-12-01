@@ -31,30 +31,53 @@ export default function DeleteProductButton({
     });
   };
 
-  // ============================================================
-  // CONFIRMING STATE — full-width bar with icons + actions
-  // ============================================================
   if (confirming) {
     return (
-      <div className="flex items-center gap-3 bg-red-500/5 border border-red-500/20 rounded-xl px-4 py-3 animate-in fade-in slide-in-from-right-2 duration-200 flex-wrap">
-        <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
-        <span className="text-sm text-red-300 flex-1 min-w-0">
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          background: "rgba(192,57,43,0.06)",
+          border: "1px solid rgba(192,57,43,0.20)",
+          borderRadius: 12,
+          padding: "10px 16px",
+          flexWrap: "wrap",
+        }}
+        className="animate-in fade-in slide-in-from-right-2 duration-200"
+      >
+        <AlertTriangle style={{ width: 16, height: 16, color: "#C0392B", flexShrink: 0 }} />
+        <span style={{ font: "400 13px Archivo,sans-serif", color: "#C0392B", flex: 1, minWidth: 0 }}>
           Delete{" "}
-          <span className="font-medium text-red-200 truncate">
+          <span style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis" }}>
             &ldquo;{productName}&rdquo;
           </span>
           ?
         </span>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
           <button
             onClick={handleDelete}
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 text-xs font-medium bg-red-500 text-white px-3.5 py-2 rounded-lg hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              font: "600 11px Archivo,sans-serif",
+              textTransform: "uppercase",
+              letterSpacing: "0.08em",
+              background: "#C0392B",
+              color: "#fff",
+              border: "none",
+              padding: "7px 14px",
+              borderRadius: 8,
+              cursor: isPending ? "not-allowed" : "pointer",
+              opacity: isPending ? 0.5 : 1,
+            }}
           >
             {isPending ? (
               <>
-                <Loader2 className="w-3 h-3 animate-spin" />
+                <Loader2 style={{ width: 11, height: 11 }} className="animate-spin" />
                 Deleting...
               </>
             ) : (
@@ -65,27 +88,47 @@ export default function DeleteProductButton({
           <button
             onClick={() => setConfirming(false)}
             disabled={isPending}
-            className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 disabled:opacity-50 transition-all duration-300"
             title="Cancel"
             aria-label="Cancel"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 32,
+              height: 32,
+              borderRadius: 8,
+              border: "1px solid var(--line)",
+              background: "var(--bg2)",
+              color: "var(--ink2)",
+              cursor: isPending ? "not-allowed" : "pointer",
+              opacity: isPending ? 0.5 : 1,
+            }}
           >
-            <X className="w-4 h-4" />
+            <X style={{ width: 14, height: 14 }} />
           </button>
         </div>
       </div>
     );
   }
 
-  // ============================================================
-  // DEFAULT STATE — outline button
-  // ============================================================
   return (
     <button
       type="button"
       onClick={() => setConfirming(true)}
-      className="inline-flex items-center gap-2 text-xs font-medium border border-red-500/30 text-red-400 px-4 py-2.5 rounded-lg hover:bg-red-500/10 hover:border-red-500/50 hover:text-red-300 transition-all duration-300"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 8,
+        font: "400 12px Archivo,sans-serif",
+        border: "1px solid rgba(192,57,43,0.30)",
+        color: "#C0392B",
+        padding: "8px 14px",
+        borderRadius: 10,
+        background: "transparent",
+        cursor: "pointer",
+      }}
     >
-      <Trash2 className="w-3.5 h-3.5" />
+      <Trash2 style={{ width: 13, height: 13 }} />
       Delete
     </button>
   );
