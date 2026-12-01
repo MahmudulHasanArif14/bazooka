@@ -17,64 +17,74 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-const STATUSES = [
+type StatusDef = {
+  value: string;
+  label: string;
+  icon: React.ElementType;
+  style: React.CSSProperties;
+};
+
+const STATUSES: StatusDef[] = [
   {
     value: "pending",
     label: "Pending",
     icon: Clock,
-    className: "bg-yellow-500/10 text-yellow-300 border-yellow-500/30",
-    dot: "bg-yellow-400",
+    style: { background: "rgba(242,194,50,0.14)", color: "#B8911A" },
   },
   {
     value: "confirmed",
     label: "Confirmed",
     icon: CheckCircle2,
-    className: "bg-blue-500/10 text-blue-300 border-blue-500/30",
-    dot: "bg-blue-400",
+    style: { background: "rgba(14,90,59,0.10)", color: "#0E5A3B" },
   },
   {
     value: "processing",
     label: "Processing",
     icon: Package,
-    className: "bg-purple-500/10 text-purple-300 border-purple-500/30",
-    dot: "bg-purple-400",
+    style: { background: "rgba(139,74,50,0.10)", color: "#8B4A32" },
   },
   {
     value: "packed",
     label: "Packed",
     icon: PackageCheck,
-    className: "bg-indigo-500/10 text-indigo-300 border-indigo-500/30",
-    dot: "bg-indigo-400",
+    style: { background: "rgba(13,43,32,0.06)", color: "#56625B" },
   },
   {
     value: "dispatched",
     label: "Dispatched",
     icon: Truck,
-    className: "bg-orange-500/10 text-orange-300 border-orange-500/30",
-    dot: "bg-orange-400",
+    style: { background: "rgba(242,194,50,0.14)", color: "#B8911A" },
   },
   {
     value: "delivered",
     label: "Delivered",
     icon: Home,
-    className: "bg-green-500/10 text-green-300 border-green-500/30",
-    dot: "bg-green-400",
+    style: { background: "rgba(14,90,59,0.10)", color: "#0E5A3B" },
   },
   {
     value: "cancelled",
     label: "Cancelled",
     icon: XCircle,
-    className: "bg-red-500/10 text-red-300 border-red-500/30",
-    dot: "bg-red-400",
+    style: { background: "rgba(192,57,43,0.08)", color: "#C0392B" },
   },
   {
     value: "returned",
     label: "Returned",
     icon: RotateCcw,
-    className: "bg-white/5 text-gray-300 border-white/10",
-    dot: "bg-gray-400",
+    style: { background: "rgba(13,43,32,0.06)", color: "#56625B" },
   },
-] as const;
+];
+
+const BADGE_BASE: React.CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 6,
+  font: "600 10px Archivo,sans-serif",
+  textTransform: "uppercase",
+  letterSpacing: "0.08em",
+  padding: "5px 12px",
+  borderRadius: 999,
+};
 
 export default function OrderStatusUpdater({
   orderId,
@@ -90,7 +100,7 @@ export default function OrderStatusUpdater({
 
   const handleChange = (newStatus: string) => {
     const previous = status;
-    setStatus(newStatus); // optimistic update
+    setStatus(newStatus);
 
     startTransition(async () => {
       const result = await updateOrderStatus(orderId, newStatus);
@@ -101,7 +111,7 @@ export default function OrderStatusUpdater({
         setTimeout(() => setJustUpdated(false), 1500);
         router.refresh();
       } else {
-        setStatus(previous); // rollback
+        setStatus(previous);
         toast.error(result.error || "Failed to update status");
       }
     });
@@ -111,57 +121,62 @@ export default function OrderStatusUpdater({
   const CurrentIcon = current.icon;
 
   return (
-    <div className="space-y-3">
-      <label className="block text-[10px] text-gray-500 uppercase tracking-[0.25em]">
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <label style={{ font: "600 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.25em", color: "var(--ink2)", display: "block" }}>
         Order Status
       </label>
 
-      <div className="flex items-center gap-3 flex-wrap">
+      <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         {/* Current status badge */}
-        <span
-          className={`inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider px-3 py-1.5 rounded-full border font-medium transition-all duration-300 ${current.className}`}
-        >
-          <CurrentIcon className="w-3 h-3" />
+        <span style={{ ...BADGE_BASE, ...current.style }}>
+          <CurrentIcon style={{ width: 12, height: 12 }} />
           {current.label}
         </span>
 
         {/* Select dropdown */}
-        <div className="relative">
+        <div style={{ position: "relative" }}>
           <select
             value={status}
             onChange={(e) => handleChange(e.target.value)}
             disabled={isPending}
-            className="appearance-none bg-white/5 border border-white/10 text-white rounded-lg pl-4 pr-10 py-2.5 text-sm focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition disabled:opacity-50 cursor-pointer capitalize min-w-[160px] [&>option]:bg-[#0f0f0f] [&>option]:text-white"
+            style={{
+              appearance: "none",
+              background: "var(--bg2)",
+              border: "1px solid var(--line)",
+              color: "var(--ink)",
+              borderRadius: 10,
+              padding: "9px 36px 9px 16px",
+              font: "400 13px Archivo,sans-serif",
+              outline: "none",
+              cursor: isPending ? "not-allowed" : "pointer",
+              opacity: isPending ? 0.5 : 1,
+              minWidth: 160,
+            }}
           >
             {STATUSES.map((s) => (
-              <option
-                key={s.value}
-                value={s.value}
-                className="bg-[#0f0f0f] text-white"
-              >
+              <option key={s.value} value={s.value}>
                 {s.label}
               </option>
             ))}
           </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
+          <ChevronDown style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", width: 16, height: 16, color: "var(--ink2)", pointerEvents: "none" }} />
         </div>
 
-        {/* Loading / success indicator */}
         {isPending && (
-          <span className="inline-flex items-center gap-1.5 text-xs text-gray-500">
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, font: "400 12px Archivo,sans-serif", color: "var(--ink2)" }}>
+            <Loader2 style={{ width: 14, height: 14 }} className="animate-spin" />
             Updating...
           </span>
         )}
         {justUpdated && !isPending && (
-          <span className="inline-flex items-center gap-1.5 text-xs text-green-400 animate-in fade-in duration-300">
-            <CheckCircle2 className="w-3.5 h-3.5" />
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, font: "400 12px Archivo,sans-serif", color: "#0E5A3B" }} className="animate-in fade-in duration-300">
+            <CheckCircle2 style={{ width: 14, height: 14 }} />
             Saved
           </span>
         )}
       </div>
 
-      <p className="text-xs text-gray-500">
+      <p style={{ font: "400 12px Archivo,sans-serif", color: "var(--ink2)" }}>
         Changes are saved immediately and reflected for the customer.
       </p>
     </div>

@@ -32,23 +32,45 @@ export default function CategoryDeleteButton({
     }
   };
 
-  // ============================================================
-  // CONFIRM MODE
-  // ============================================================
   if (confirming) {
     return (
-      <div className="inline-flex items-center gap-2 bg-red-500/5 border border-red-500/20 rounded-lg px-2.5 py-1.5 animate-in fade-in slide-in-from-right-2 duration-200">
-        <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" />
-        <span className="text-xs text-red-300 whitespace-nowrap">Delete?</span>
+      <div
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 8,
+          background: "rgba(192,57,43,0.06)",
+          border: "1px solid rgba(192,57,43,0.20)",
+          borderRadius: 10,
+          padding: "6px 10px",
+        }}
+        className="animate-in fade-in slide-in-from-right-2 duration-200"
+      >
+        <AlertTriangle style={{ width: 14, height: 14, color: "#C0392B", flexShrink: 0 }} />
+        <span style={{ fontSize: 12, color: "#C0392B", whiteSpace: "nowrap" }}>Delete?</span>
 
         <button
           onClick={handleDelete}
           disabled={loading}
-          className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider font-medium bg-red-500 text-white px-2.5 py-1 rounded hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 4,
+            font: "600 10px Archivo,sans-serif",
+            textTransform: "uppercase",
+            letterSpacing: "0.08em",
+            background: "#C0392B",
+            color: "#fff",
+            border: "none",
+            borderRadius: 6,
+            padding: "5px 10px",
+            cursor: loading ? "not-allowed" : "pointer",
+            opacity: loading ? 0.5 : 1,
+          }}
         >
           {loading ? (
             <>
-              <Loader2 className="w-3 h-3 animate-spin" />
+              <Loader2 style={{ width: 12, height: 12 }} className="animate-spin" />
               ...
             </>
           ) : (
@@ -59,26 +81,42 @@ export default function CategoryDeleteButton({
         <button
           onClick={() => setConfirming(false)}
           disabled={loading}
-          className="inline-flex items-center justify-center w-6 h-6 rounded text-gray-400 hover:text-white hover:bg-white/5 disabled:opacity-50 transition"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: 24,
+            height: 24,
+            borderRadius: 6,
+            background: "transparent",
+            border: "none",
+            color: "var(--ink2)",
+            cursor: loading ? "not-allowed" : "pointer",
+            opacity: loading ? 0.5 : 1,
+          }}
           title="Cancel"
         >
-          <X className="w-3.5 h-3.5" />
+          <X style={{ width: 14, height: 14 }} />
         </button>
       </div>
     );
   }
 
-  // ============================================================
-  // DEFAULT MODE
-  // ============================================================
   return (
     <button
       onClick={() => setConfirming(true)}
-      className="p-2 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-all duration-300"
+      style={{
+        padding: 8,
+        borderRadius: 8,
+        background: "transparent",
+        border: "none",
+        color: "var(--ink2)",
+        cursor: "pointer",
+      }}
       title={`Delete "${name}"`}
       aria-label={`Delete ${name}`}
     >
-      <Trash2 className="w-4 h-4" />
+      <Trash2 style={{ width: 16, height: 16 }} />
     </button>
   );
 }

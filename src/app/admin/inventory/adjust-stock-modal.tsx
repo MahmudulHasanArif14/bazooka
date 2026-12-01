@@ -37,6 +37,19 @@ type Movement = {
   profiles: { full_name: string | null; email: string | null } | null;
 };
 
+const movementTypeBadgeStyle = (type: string): React.CSSProperties => {
+  switch (type) {
+    case "purchase":
+      return { background: "rgba(14,90,59,0.10)", color: "#0E5A3B" };
+    case "damage":
+      return { background: "rgba(192,57,43,0.08)", color: "#C0392B" };
+    case "sale":
+      return { background: "rgba(139,74,50,0.10)", color: "#8B4A32" };
+    default:
+      return { background: "rgba(13,43,32,0.06)", color: "#56625B" };
+  }
+};
+
 export default function AdjustStockModal({
   variant,
   onClose,
@@ -65,7 +78,7 @@ export default function AdjustStockModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Entrance animation
+  // Entrance animation (kept — well-scoped, purposeful GSAP)
   useEffect(() => {
     if (!modalRef.current || !backdropRef.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -149,46 +162,60 @@ export default function AdjustStockModal({
     if (e.target === e.currentTarget) onClose();
   };
 
+  const inputStyle: React.CSSProperties = {
+    width: "100%",
+    background: "var(--bg2)",
+    border: "1px solid var(--line)",
+    color: "var(--ink)",
+    borderRadius: 10,
+    padding: "10px 16px",
+    font: "400 13px Archivo,sans-serif",
+    outline: "none",
+  };
+
+  const labelStyle: React.CSSProperties = {
+    display: "block",
+    font: "600 10px Archivo,sans-serif",
+    textTransform: "uppercase",
+    letterSpacing: "0.25em",
+    color: "var(--ink2)",
+    marginBottom: 8,
+  };
+
   return (
     <div
       ref={backdropRef}
       onClick={handleBackdropClick}
-      className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
+      style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)", zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, overflowY: "auto" }}
     >
       <div
         ref={modalRef}
-        className="bg-[#0f0f0f] border border-white/10 rounded-2xl max-w-lg w-full max-h-[92vh] overflow-hidden flex flex-col relative"
+        style={{ background: "var(--bg)", border: "1px solid var(--line)", borderRadius: 20, maxWidth: 512, width: "100%", maxHeight: "92vh", overflow: "hidden", display: "flex", flexDirection: "column", position: "relative" }}
       >
-        {/* Ambient glow */}
-        <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
-
-        {/* ============================================================ */}
         {/* HEADER */}
-        {/* ============================================================ */}
-        <div className="relative sticky top-0 z-10 bg-[#0f0f0f]/95 backdrop-blur border-b border-white/10 p-5 flex justify-between items-start gap-4">
-          <div className="flex items-start gap-3 min-w-0 flex-1">
-            <div className="w-10 h-10 shrink-0 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
-              <Package className="w-4 h-4 text-cyan-400" />
+        <div style={{ position: "sticky", top: 0, zIndex: 10, background: "var(--bg)", borderBottom: "1px solid var(--line)", padding: "20px 24px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 12, minWidth: 0, flex: 1 }}>
+            <div style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 10, background: "var(--bg2)", border: "1px solid var(--line)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Package style={{ width: 16, height: 16, color: "var(--ink2)" }} />
             </div>
-            <div className="min-w-0">
-              <h2 className="font-bold text-white text-base">Adjust Stock</h2>
-              <p className="text-xs text-gray-400 mt-0.5 truncate">
+            <div style={{ minWidth: 0 }}>
+              <h2 style={{ font: "700 15px Archivo,sans-serif", color: "var(--ink)", margin: 0 }}>Adjust Stock</h2>
+              <p style={{ font: "400 12px Archivo,sans-serif", color: "var(--ink2)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {variant.products.name}
               </p>
-              <div className="flex items-center gap-2 mt-1.5 text-xs text-gray-500">
+              <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6 }}>
                 {variant.color_hex && (
                   <span
-                    className="w-3 h-3 rounded-full border border-white/20"
-                    style={{ backgroundColor: variant.color_hex }}
+                    style={{ width: 10, height: 10, borderRadius: "50%", border: "1px solid var(--line)", flexShrink: 0, background: variant.color_hex }}
                   />
                 )}
-                <span className="truncate">
+                <span style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {variant.color_name || ""}
                   {variant.color_name && variant.size_name && " / "}
                   {variant.size_name || ""}
                 </span>
                 {variant.sku && (
-                  <span className="font-mono truncate">· {variant.sku}</span>
+                  <span style={{ font: "400 11px 'Courier New',monospace", color: "var(--ink2)" }}>· {variant.sku}</span>
                 )}
               </div>
             </div>
@@ -196,87 +223,102 @@ export default function AdjustStockModal({
 
           <button
             onClick={onClose}
-            className="p-2 -m-1 rounded-lg text-gray-500 hover:text-white hover:bg-white/5 transition shrink-0"
+            style={{ padding: 8, borderRadius: 8, background: "transparent", border: "none", color: "var(--ink2)", cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}
             aria-label="Close"
           >
-            <X className="w-5 h-5" />
+            <X style={{ width: 20, height: 20 }} />
           </button>
         </div>
 
-        {/* ============================================================ */}
         {/* BODY */}
-        {/* ============================================================ */}
-        <div className="relative p-5 md:p-6 space-y-6 overflow-y-auto">
+        <div style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: 20, overflowY: "auto" }}>
           {/* CURRENT → NEW STOCK */}
-          <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 flex justify-between items-center gap-4 relative overflow-hidden">
-            <div className="relative">
-              <p className="text-[10px] text-gray-500 uppercase tracking-[0.2em] mb-1">
+          <div style={{ background: "var(--bg2)", border: "1px solid var(--line)", borderRadius: 14, padding: "16px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, position: "relative", overflow: "hidden" }}>
+            <div>
+              <p style={{ font: "600 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.2em", color: "var(--ink2)", marginBottom: 4 }}>
                 Current
               </p>
-              <p className="text-2xl font-bold text-white tabular-nums">
+              <p style={{ font: "700 24px Archivo,sans-serif", color: "var(--ink)", fontVariantNumeric: "tabular-nums", margin: 0 }}>
                 {variant.stock_quantity}
               </p>
             </div>
 
-            <div className="w-8 h-px bg-white/10 relative">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-1.5 h-1.5 rounded-full bg-white/30" />
+            <div style={{ width: 32, height: 1, background: "var(--line)", position: "relative" }}>
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--line)" }} />
               </div>
             </div>
 
-            <div className="text-right relative">
-              <p className="text-[10px] text-gray-500 uppercase tracking-[0.2em] mb-1">
+            <div style={{ textAlign: "right" }}>
+              <p style={{ font: "600 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.2em", color: "var(--ink2)", marginBottom: 4 }}>
                 After
               </p>
               <p
-                className={`text-2xl font-bold tabular-nums transition-colors duration-300 ${
-                  newStock < 0
-                    ? "text-red-400"
-                    : newStock === 0
-                      ? "text-amber-400"
-                      : "text-green-400"
-                }`}
+                style={{
+                  font: "700 24px Archivo,sans-serif",
+                  fontVariantNumeric: "tabular-nums",
+                  margin: 0,
+                  color: newStock < 0 ? "#C0392B" : newStock === 0 ? "#B8911A" : "#0E5A3B",
+                  transition: "color 300ms",
+                }}
               >
                 {newStock}
               </p>
             </div>
 
-            {/* Update flash */}
             {justUpdated && (
-              <div className="absolute inset-0 bg-green-500/10 pointer-events-none animate-pulse" />
+              <div style={{ position: "absolute", inset: 0, background: "rgba(14,90,59,0.08)", pointerEvents: "none", animation: "pulse 1s ease-in-out" }} />
             )}
           </div>
 
           {/* FORM */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {/* Add / Remove toggle */}
             <div>
-              <label className="block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2">
-                Action
-              </label>
-              <div className="grid grid-cols-2 gap-2 p-1 bg-white/[0.03] border border-white/10 rounded-xl">
+              <label style={labelStyle}>Action</label>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, padding: 4, background: "var(--bg2)", border: "1px solid var(--line)", borderRadius: 12 }}>
                 <button
                   type="button"
                   onClick={() => setMode("add")}
-                  className={`py-3 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-all duration-300 ${
-                    mode === "add"
-                      ? "bg-green-500/20 text-green-300 border border-green-500/30 shadow-[0_0_12px_rgba(34,197,94,0.2)]"
-                      : "text-gray-400 hover:text-white hover:bg-white/5 border border-transparent"
-                  }`}
+                  style={{
+                    padding: "10px 0",
+                    borderRadius: 8,
+                    font: "600 11px Archivo,sans-serif",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 6,
+                    border: "1px solid",
+                    cursor: "pointer",
+                    transition: "all 200ms",
+                    ...(mode === "add"
+                      ? { background: "rgba(14,90,59,0.10)", color: "#0E5A3B", borderColor: "rgba(14,90,59,0.20)" }
+                      : { background: "transparent", color: "var(--ink2)", borderColor: "transparent" }),
+                  }}
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus style={{ width: 14, height: 14 }} />
                   Add Stock
                 </button>
                 <button
                   type="button"
                   onClick={() => setMode("remove")}
-                  className={`py-3 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-all duration-300 ${
-                    mode === "remove"
-                      ? "bg-red-500/20 text-red-300 border border-red-500/30 shadow-[0_0_12px_rgba(239,68,68,0.2)]"
-                      : "text-gray-400 hover:text-white hover:bg-white/5 border border-transparent"
-                  }`}
+                  style={{
+                    padding: "10px 0",
+                    borderRadius: 8,
+                    font: "600 11px Archivo,sans-serif",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 6,
+                    border: "1px solid",
+                    cursor: "pointer",
+                    transition: "all 200ms",
+                    ...(mode === "remove"
+                      ? { background: "rgba(192,57,43,0.08)", color: "#C0392B", borderColor: "rgba(192,57,43,0.16)" }
+                      : { background: "transparent", color: "var(--ink2)", borderColor: "transparent" }),
+                  }}
                 >
-                  <Minus className="w-4 h-4" />
+                  <Minus style={{ width: 14, height: 14 }} />
                   Remove Stock
                 </button>
               </div>
@@ -284,29 +326,23 @@ export default function AdjustStockModal({
 
             {/* Quantity */}
             <div>
-              <label className="block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2">
-                Quantity
-              </label>
+              <label style={labelStyle}>Quantity</label>
               <input
                 type="number"
                 min="1"
                 value={quantity}
-                onChange={(e) =>
-                  setQuantity(Math.max(1, Number(e.target.value)))
-                }
-                className="w-full bg-white/5 border border-white/10 text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition tabular-nums"
+                onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
+                style={{ ...inputStyle, fontVariantNumeric: "tabular-nums" }}
               />
             </div>
 
             {/* Reason type */}
             <div>
-              <label className="block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2">
-                Reason
-              </label>
+              <label style={labelStyle}>Reason</label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as any)}
-                className="w-full bg-white/5 border border-white/10 text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition bg-[#0f0f0f] [&>option]:bg-[#0f0f0f] [&>option]:text-white"
+                style={{ ...inputStyle, appearance: "none" }}
               >
                 {mode === "add" ? (
                   <>
@@ -324,23 +360,21 @@ export default function AdjustStockModal({
 
             {/* Note */}
             <div>
-              <label className="block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2">
-                Note (optional)
-              </label>
+              <label style={labelStyle}>Note (optional)</label>
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 rows={2}
                 placeholder="e.g. Received shipment #12345"
-                className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition resize-none"
+                style={{ ...inputStyle, resize: "none" }}
               />
             </div>
 
             {/* Negative warning */}
             {newStock < 0 && (
-              <div className="flex items-start gap-2.5 p-3.5 bg-red-500/5 border border-red-500/20 rounded-lg">
-                <AlertTriangle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
-                <p className="text-sm text-red-300">
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "12px 14px", background: "rgba(192,57,43,0.06)", border: "1px solid rgba(192,57,43,0.16)", borderRadius: 10 }}>
+                <AlertTriangle style={{ width: 14, height: 14, color: "#C0392B", marginTop: 2, flexShrink: 0 }} />
+                <p style={{ font: "400 13px Archivo,sans-serif", color: "#C0392B", margin: 0 }}>
                   Cannot reduce stock below zero
                 </p>
               </div>
@@ -349,20 +383,35 @@ export default function AdjustStockModal({
             <button
               type="submit"
               disabled={isPending || newStock < 0}
-              className={`w-full py-3.5 rounded-lg text-xs tracking-[0.2em] font-medium flex items-center justify-center gap-2 transition-all duration-300 ${
-                justUpdated
-                  ? "bg-green-500 text-white"
-                  : "bg-white text-black hover:bg-gray-200 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed"
-              }`}
+              style={{
+                width: "100%",
+                height: 44,
+                borderRadius: 999,
+                font: "600 11px Archivo,sans-serif",
+                textTransform: "uppercase",
+                letterSpacing: "0.1em",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                border: "none",
+                cursor: isPending || newStock < 0 ? "not-allowed" : "pointer",
+                transition: "all 300ms",
+                ...(justUpdated
+                  ? { background: "rgba(14,90,59,0.10)", color: "#0E5A3B" }
+                  : isPending || newStock < 0
+                    ? { background: "var(--bg2)", color: "var(--ink2)" }
+                    : { background: "var(--ink)", color: "var(--bg)" }),
+              }}
             >
               {isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 style={{ width: 14, height: 14 }} className="animate-spin" />
                   UPDATING...
                 </>
               ) : justUpdated ? (
                 <>
-                  <CheckCircle2 className="w-4 h-4" />
+                  <CheckCircle2 style={{ width: 14, height: 14 }} />
                   UPDATED
                 </>
               ) : (
@@ -371,73 +420,68 @@ export default function AdjustStockModal({
             </button>
           </form>
 
-          {/* ============================================================ */}
           {/* HISTORY */}
-          {/* ============================================================ */}
-          <div className="border-t border-white/10 pt-6">
-            <div className="flex items-center gap-2 mb-4">
-              <History className="w-4 h-4 text-gray-500" />
-              <h3 className="text-sm font-semibold text-white">
+          <div style={{ borderTop: "1px solid var(--line)", paddingTop: 20 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
+              <History style={{ width: 14, height: 14, color: "var(--ink2)" }} />
+              <h3 style={{ font: "600 13px Archivo,sans-serif", color: "var(--ink)", margin: 0 }}>
                 Recent Movements
               </h3>
               {movements.length > 0 && (
-                <span className="text-[10px] uppercase tracking-wider text-gray-500 bg-white/5 border border-white/10 px-2 py-0.5 rounded-full">
+                <span style={{ font: "600 10px Archivo,sans-serif", textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--ink2)", background: "var(--bg2)", border: "1px solid var(--line)", padding: "2px 8px", borderRadius: 999 }}>
                   {movements.length}
                 </span>
               )}
             </div>
 
             {loadingHistory ? (
-              <div className="flex justify-center py-6">
-                <Loader2 className="w-5 h-5 animate-spin text-gray-500" />
+              <div style={{ display: "flex", justifyContent: "center", padding: "24px 0" }}>
+                <Loader2 style={{ width: 20, height: 20, color: "var(--ink2)" }} className="animate-spin" />
               </div>
             ) : movements.length === 0 ? (
-              <div className="text-center py-6">
-                <p className="text-xs text-gray-500">
+              <div style={{ textAlign: "center", padding: "24px 0" }}>
+                <p style={{ font: "400 12px Archivo,sans-serif", color: "var(--ink2)", margin: 0 }}>
                   No movements yet for this variant
                 </p>
               </div>
             ) : (
-              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                {movements.map((m) => {
+              <div style={{ display: "flex", flexDirection: "column", gap: 0, maxHeight: 256, overflowY: "auto" }}>
+                {movements.map((m, idx) => {
                   const isPositive = m.quantity > 0;
                   return (
                     <div
                       key={m.id}
-                      className="py-3 px-3 -mx-3 rounded-lg hover:bg-white/[0.02] transition-colors duration-200 border-b border-white/5 last:border-0"
+                      style={{
+                        padding: "12px 0",
+                        borderBottom: idx < movements.length - 1 ? "1px solid var(--line)" : "none",
+                      }}
                     >
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span
-                          className={`font-bold tabular-nums text-sm ${
-                            isPositive ? "text-green-400" : "text-red-400"
-                          }`}
-                        >
-                          {isPositive ? "+" : ""}
-                          {m.quantity}
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                        <span style={{ font: "700 13px Archivo,sans-serif", fontVariantNumeric: "tabular-nums", color: isPositive ? "#0E5A3B" : "#C0392B" }}>
+                          {isPositive ? "+" : ""}{m.quantity}
                         </span>
-                        <span className="text-gray-500 text-xs tabular-nums">
+                        <span style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", fontVariantNumeric: "tabular-nums" }}>
                           {m.stock_before} → {m.stock_after}
                         </span>
                         <span
-                          className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full border font-medium ${
-                            m.type === "purchase"
-                              ? "bg-cyan-500/10 text-cyan-300 border-cyan-500/20"
-                              : m.type === "damage"
-                                ? "bg-red-500/10 text-red-300 border-red-500/20"
-                                : m.type === "sale"
-                                  ? "bg-purple-500/10 text-purple-300 border-purple-500/20"
-                                  : "bg-white/5 text-gray-400 border-white/10"
-                          }`}
+                          style={{
+                            ...movementTypeBadgeStyle(m.type),
+                            font: "600 10px Archivo,sans-serif",
+                            textTransform: "uppercase",
+                            letterSpacing: "0.08em",
+                            padding: "2px 8px",
+                            borderRadius: 999,
+                          }}
                         >
                           {m.type}
                         </span>
                       </div>
                       {m.reason && (
-                        <p className="text-xs text-gray-400 mt-1.5">
+                        <p style={{ font: "400 11px Archivo,sans-serif", color: "var(--ink2)", marginTop: 6, marginBottom: 0 }}>
                           {m.reason}
                         </p>
                       )}
-                      <p className="text-[10px] text-gray-600 mt-1">
+                      <p style={{ font: "400 10px Archivo,sans-serif", color: "var(--ink2)", opacity: 0.6, marginTop: 4, marginBottom: 0 }}>
                         {new Date(m.created_at).toLocaleString("en-US", {
                           month: "short",
                           day: "numeric",
