@@ -3,6 +3,8 @@ import { Settings2, Zap } from "lucide-react";
 import SettingsForm from "./settings-form";
 import FadeIn from "@/components/animation/fade-in";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminSettingsPage() {
   const supabase = await createClient();
 

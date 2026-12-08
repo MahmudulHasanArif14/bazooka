@@ -44,14 +44,19 @@ export async function adjustStock(input: {
     return { success: false, error: "Cannot reduce stock below zero" };
   }
 
-  // 2. Update stock
-  const { error: updateErr } = await supabase
-    .from("product_variants")
-    .update({ stock_quantity: stockAfter })
-    .eq("id", input.variantId);
-
-  if (updateErr) {
-    return { success: false, error: updateErr.message };
+  // 2. Update stock via DB function
+  if (input.quantity > 0) {
+    const { error: updateErr } = await supabase.rpc("increment_stock", {
+      variant_id: input.variantId,
+      quantity: input.quantity,
+    });
+    if (updateErr) return { success: false, error: updateErr.message };
+  } else if (input.quantity < 0) {
+    const { error: updateErr } = await supabase.rpc("decrement_stock", {
+      variant_id: input.variantId,
+      quantity: Math.abs(input.quantity),
+    });
+    if (updateErr) return { success: false, error: updateErr.message };
   }
 
   // 3. Log movement
@@ -108,10 +113,11 @@ export async function bulkAdjustStock(input: {
     const stockAfter = stockBefore + adj.quantity;
     if (stockAfter < 0) continue;
 
-    await supabase
-      .from("product_variants")
-      .update({ stock_quantity: stockAfter })
-      .eq("id", adj.variantId);
+    if (adj.quantity > 0) {
+      await supabase.rpc("increment_stock", { variant_id: adj.variantId, quantity: adj.quantity });
+    } else if (adj.quantity < 0) {
+      await supabase.rpc("decrement_stock", { variant_id: adj.variantId, quantity: Math.abs(adj.quantity) });
+    }
 
     await supabase.from("inventory_movements").insert({
       variant_id: adj.variantId,
