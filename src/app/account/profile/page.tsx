@@ -31,13 +31,7 @@ export default async function ProfilePage() {
     user.app_metadata?.providers?.includes("google");
 
   return (
-    <div className="bg-[#0a0a0a] min-h-screen text-white relative overflow-hidden">
-      {/* Ambient glows */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-40 left-1/4 w-[500px] h-[500px] rounded-full bg-cyan-500/10 blur-[130px]" />
-        <div className="absolute top-1/2 -right-40 w-[600px] h-[600px] rounded-full bg-blue-500/10 blur-[150px]" />
-      </div>
-
+    <div className="min-h-screen relative overflow-hidden">
       <div className="relative max-w-2xl mx-auto px-4 py-12 md:py-16 space-y-6">
         {/* ============================================================ */}
         {/* BACK LINK */}
@@ -45,7 +39,7 @@ export default async function ProfilePage() {
         <FadeIn y={10}>
           <Link
             href="/account"
-            className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-white transition group"
+            className="inline-flex items-center gap-1 text-sm text-[var(--ink2)] hover:text-[var(--ink)] transition group"
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition" />
             Back to account
@@ -56,8 +50,8 @@ export default async function ProfilePage() {
         {/* HEADER */}
         {/* ============================================================ */}
         <FadeIn y={20}>
-          <div className="border-b border-white/5 pb-8">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-gray-500 mb-3">
+          <div className="border-b border-[var(--line)] pb-8">
+            <p className="text-[10px] uppercase tracking-[0.3em] text-[var(--ink2)] mb-3">
               Account
             </p>
             <h1
@@ -65,7 +59,7 @@ export default async function ProfilePage() {
             >
               Profile Settings
             </h1>
-            <p className="text-gray-400">Update your personal information</p>
+            <p className="text-[var(--ink2)]">Update your personal information</p>
           </div>
         </FadeIn>
 
@@ -95,16 +89,16 @@ export default async function ProfilePage() {
           {!isGoogleUser ? (
             <PasswordForm />
           ) : (
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6">
+            <div className="bg-[var(--card)] border border-[var(--line)] rounded-2xl p-6">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 shrink-0 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
-                  <ShieldCheck className="w-4 h-4 text-blue-400" />
+                <div className="w-10 h-10 shrink-0 rounded-lg bg-[var(--bg2)] border border-[var(--line)] flex items-center justify-center">
+                  <ShieldCheck className="w-4 h-4 text-[var(--green)]" />
                 </div>
                 <div>
-                  <p className="font-medium text-white text-sm">
+                  <p className="font-medium text-[var(--ink)] text-sm">
                     Password managed by Google
                   </p>
-                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                  <p className="text-xs text-[var(--ink2)] mt-1 leading-relaxed">
                     You signed in with Google. Password changes are handled
                     through your Google account.
                   </p>
@@ -168,14 +162,14 @@ function SectionHeading({
 }) {
   const accents = {
     cyan: {
-      bg: "bg-cyan-500/10",
-      border: "border-cyan-500/20",
-      text: "text-cyan-400",
+      bg: "bg-[var(--bg2)]",
+      border: "border-[var(--line)]",
+      text: "text-[var(--green)]",
     },
     blue: {
-      bg: "bg-blue-500/10",
-      border: "border-blue-500/20",
-      text: "text-blue-400",
+      bg: "bg-[var(--bg2)]",
+      border: "border-[var(--line)]",
+      text: "text-[var(--brown)]",
     },
   };
   const colors = accents[accent];
@@ -187,7 +181,7 @@ function SectionHeading({
       >
         <Icon className={`w-4 h-4 ${colors.text}`} />
       </div>
-      <h2 className="text-lg md:text-xl font-bold text-white">{title}</h2>
+      <h2 className="text-lg md:text-xl font-bold text-[var(--ink)]">{title}</h2>
     </div>
   );
 }

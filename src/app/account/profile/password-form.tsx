@@ -75,24 +75,24 @@ export default function PasswordForm() {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 md:p-8 space-y-5"
+      className="bg-[var(--card)] border border-[var(--line)] rounded-2xl p-6 md:p-8 space-y-5"
     >
       {/* New Password */}
       <div>
-        <label className="block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2">
+        <label className="block text-[10px] uppercase tracking-[0.25em] text-[var(--ink2)] mb-2">
           New Password
         </label>
         <div className="relative">
           <input
             type={showPassword ? "text" : "password"}
             {...register("password")}
-            className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg px-4 py-3 pr-11 text-sm focus:outline-none focus:border-blue-500/50 focus:bg-white/[0.07] transition"
+            className="w-full bg-[var(--bg2)] border border-[var(--line)] text-[var(--ink)] placeholder-[var(--ink2)] rounded-lg px-4 py-3 pr-11 text-sm focus:outline-none focus:border-[var(--green)] focus:bg-[var(--bg)] transition"
             placeholder="At least 6 characters"
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition p-1"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ink2)] hover:text-[var(--ink)] transition p-1"
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? (
@@ -106,7 +106,7 @@ export default function PasswordForm() {
         {/* Strength meter */}
         {password && (
           <div className="mt-2.5 flex items-center gap-2">
-            <div className="flex-1 h-1 bg-white/5 rounded-full overflow-hidden">
+            <div className="flex-1 h-1 bg-[var(--bg2)] rounded-full overflow-hidden">
               <div
                 className={`h-full transition-all duration-500 ${strength.color}`}
                 style={{ width: `${(strength.level / 4) * 100}%` }}
@@ -127,7 +127,7 @@ export default function PasswordForm() {
         )}
 
         {errors.password && (
-          <p className="text-red-400 text-xs mt-1.5">
+          <p className="text-[var(--err)] text-xs mt-1.5">
             {errors.password.message}
           </p>
         )}
@@ -135,20 +135,20 @@ export default function PasswordForm() {
 
       {/* Confirm Password */}
       <div>
-        <label className="block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2">
+        <label className="block text-[10px] uppercase tracking-[0.25em] text-[var(--ink2)] mb-2">
           Confirm New Password
         </label>
         <div className="relative">
           <input
             type={showConfirm ? "text" : "password"}
             {...register("confirm_password")}
-            className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg px-4 py-3 pr-11 text-sm focus:outline-none focus:border-blue-500/50 focus:bg-white/[0.07] transition"
+            className="w-full bg-[var(--bg2)] border border-[var(--line)] text-[var(--ink)] placeholder-[var(--ink2)] rounded-lg px-4 py-3 pr-11 text-sm focus:outline-none focus:border-[var(--green)] focus:bg-[var(--bg)] transition"
             placeholder="Re-enter password"
           />
 
           {/* Match indicator */}
           {passwordsMatch && (
-            <span className="absolute right-11 top-1/2 -translate-y-1/2 text-green-400">
+            <span className="absolute right-11 top-1/2 -translate-y-1/2 text-[var(--ok)]">
               <Check className="w-4 h-4" />
             </span>
           )}
@@ -156,7 +156,7 @@ export default function PasswordForm() {
           <button
             type="button"
             onClick={() => setShowConfirm(!showConfirm)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition p-1"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ink2)] hover:text-[var(--ink)] transition p-1"
             aria-label={showConfirm ? "Hide password" : "Show password"}
           >
             {showConfirm ? (
@@ -167,7 +167,7 @@ export default function PasswordForm() {
           </button>
         </div>
         {errors.confirm_password && (
-          <p className="text-red-400 text-xs mt-1.5">
+          <p className="text-[var(--err)] text-xs mt-1.5">
             {errors.confirm_password.message}
           </p>
         )}
@@ -178,13 +178,13 @@ export default function PasswordForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="bg-white text-black px-6 py-3 rounded-lg text-xs tracking-[0.2em] font-medium hover:bg-gray-200 disabled:bg-gray-700 disabled:text-gray-500 transition-all duration-300 flex items-center gap-2"
+          className="bg-[var(--green)] text-[var(--onGreen)] px-6 py-3 rounded-lg text-xs tracking-[0.2em] font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 flex items-center gap-2"
         >
           <Lock className="w-3.5 h-3.5" />
           {isSubmitting ? "UPDATING..." : "UPDATE PASSWORD"}
         </button>
 
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-[var(--ink2)]">
           Use 10+ characters with uppercase and numbers for a strong password.
         </p>
       </div>

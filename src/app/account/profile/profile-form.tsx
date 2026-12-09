@@ -68,23 +68,23 @@ export default function ProfileForm({
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 md:p-8 space-y-5"
+      className="bg-[var(--card)] border border-[var(--line)] rounded-2xl p-6 md:p-8 space-y-5"
     >
       {/* Full Name */}
       <div>
-        <label className="block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2">
+        <label className="block text-[10px] uppercase tracking-[0.25em] text-[var(--ink2)] mb-2">
           Full Name
         </label>
         <div className="relative">
-          <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
+          <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--ink2)] pointer-events-none" />
           <input
             {...register("full_name")}
-            className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition"
+            className="w-full bg-[var(--bg2)] border border-[var(--line)] text-[var(--ink)] placeholder-[var(--ink2)] rounded-lg pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-[var(--green)] focus:bg-[var(--bg)] transition"
             placeholder="John Doe"
           />
         </div>
         {errors.full_name && (
-          <p className="text-red-400 text-xs mt-1.5">
+          <p className="text-[var(--err)] text-xs mt-1.5">
             {errors.full_name.message}
           </p>
         )}
@@ -92,42 +92,42 @@ export default function ProfileForm({
 
       {/* Email — read-only */}
       <div>
-        <label className="block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2">
+        <label className="block text-[10px] uppercase tracking-[0.25em] text-[var(--ink2)] mb-2">
           Email
         </label>
         <div className="relative">
-          <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 pointer-events-none" />
+          <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--ink2)] pointer-events-none" />
           <input
             value={profile.email}
             disabled
-            className="w-full bg-white/[0.02] border border-white/5 text-gray-500 rounded-lg pl-11 pr-4 py-3 text-sm cursor-not-allowed"
+            className="w-full bg-[var(--bg)] border border-[var(--line)] text-[var(--ink2)] rounded-lg pl-11 pr-4 py-3 text-sm cursor-not-allowed opacity-70"
           />
-          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-wider text-gray-600">
+          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-wider text-[var(--ink2)]">
             Locked
           </span>
         </div>
-        <p className="text-xs text-gray-500 mt-1.5">
+        <p className="text-xs text-[var(--ink2)] mt-1.5">
           Email cannot be changed. Contact support if needed.
         </p>
       </div>
 
       {/* Phone */}
       <div>
-        <label className="block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2">
+        <label className="block text-[10px] uppercase tracking-[0.25em] text-[var(--ink2)] mb-2">
           Phone Number
         </label>
         <div className="relative">
-          <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
+          <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--ink2)] pointer-events-none" />
           <input
             {...register("phone")}
-            className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition"
+            className="w-full bg-[var(--bg2)] border border-[var(--line)] text-[var(--ink)] placeholder-[var(--ink2)] rounded-lg pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-[var(--green)] focus:bg-[var(--bg)] transition"
             placeholder="+880 1700-000000"
           />
         </div>
         {errors.phone && (
-          <p className="text-red-400 text-xs mt-1.5">{errors.phone.message}</p>
+          <p className="text-[var(--err)] text-xs mt-1.5">{errors.phone.message}</p>
         )}
-        <p className="text-xs text-gray-500 mt-1.5">
+        <p className="text-xs text-[var(--ink2)] mt-1.5">
           Used for delivery updates
         </p>
       </div>
@@ -139,8 +139,8 @@ export default function ProfileForm({
           disabled={isSubmitting || !isDirty}
           className={`px-6 py-3 rounded-lg text-xs tracking-[0.2em] font-medium transition-all duration-300 flex items-center gap-2 ${
             saved
-              ? "bg-green-500 text-white"
-              : "bg-white text-black hover:bg-gray-200 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed"
+              ? "bg-[var(--ok)] text-[var(--onGreen)]"
+              : "bg-[var(--green)] text-[var(--onGreen)] hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
           }`}
         >
           {saved ? (
@@ -157,7 +157,7 @@ export default function ProfileForm({
         </button>
 
         {!isDirty && !saved && (
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-[var(--ink2)]">
             Make a change to enable saving
           </p>
         )}
