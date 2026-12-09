@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     process.env.SITE_URL || "https://bazookabagz.com",
   ),
   verification: {
-    google: "google417ba263e52d7bf1",
+    google: "68rwnscq57LYy0hpDKXbltiV2QntpNDC98oNV5U3m9s",
     other: {
       "msvalidate.01": "3CAFD91A2D6622F67206FBEA74D07D1B",
     },
