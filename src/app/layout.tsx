@@ -11,7 +11,6 @@ import SmoothScroll from "@/components/animation/smooth-scroll";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-import TawkChat from "@/components/layout/tawk-chat";
 
 const archivo = Archivo({
   variable: "--font-archivo",
@@ -29,6 +28,7 @@ export const metadata: Metadata = {
     process.env.SITE_URL || "https://bazookabagz.com",
   ),
   verification: {
+    google: "google417ba263e52d7bf1",
     other: {
       "msvalidate.01": "3CAFD91A2D6622F67206FBEA74D07D1B",
     },
@@ -78,7 +78,7 @@ export default function RootLayout({
             },
           }}
         />
-        <TawkChat />
+
         <Analytics />
 
         <SpeedInsights />

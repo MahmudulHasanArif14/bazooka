@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ProductGrid } from "@/components/products/product-grid";
 import SplitHero from "@/components/store/split-hero";
+import PromoOffersSection from "@/components/store/promo-offers-section";
 import FadeIn from "@/components/animation/fade-in";
 import StaggerChildren from "@/components/animation/stagger-children";
 import { Pagination } from "@/components/ui/pagination";
@@ -33,6 +34,7 @@ export default async function HomePage({
     { data: bestSellers },
     { data: newArrivals },
     { data: allProducts, count: totalProducts },
+    { data: promoOffers },
   ] = await Promise.all([
     supabase
       .from("categories")
@@ -57,6 +59,12 @@ export default async function HomePage({
       .eq("is_active", true)
       .order("created_at", { ascending: false })
       .range(from, to),
+    supabase
+      .from("promo_offers")
+      .select("id, badge_text, title, subtitle, description, promo_code, cta_text, cta_link, image_url, bg_color, text_color")
+      .eq("is_active", true)
+      .order("sort_order")
+      .order("created_at", { ascending: false }),
   ]);
 
   const totalCount = totalProducts || 0;
@@ -229,7 +237,14 @@ export default async function HomePage({
       </section>
 
       {/* ============================================================ */}
-      {/* 4. PROMOTIONAL BANNER (BROWN / MUSTARD CARD) */}
+      {/* 4. OFFERS & PROMOTIONS */}
+      {/* ============================================================ */}
+      {promoOffers && promoOffers.length > 0 && (
+        <PromoOffersSection offers={promoOffers} />
+      )}
+
+      {/* ============================================================ */}
+      {/* 5. PROMOTIONAL BANNER (BROWN / MUSTARD CARD) */}
       {/* ============================================================ */}
       <section
         style={{

@@ -18,6 +18,7 @@ import {
   X,
   LogOut,
   Store,
+  Megaphone,
 } from "lucide-react";
 import { logout } from "@/actions/auth";
 
@@ -37,6 +38,7 @@ const NAV_GROUPS = [
       { href: "/admin/inventory", label: "Inventory", icon: Warehouse },
       { href: "/admin/coupons", label: "Coupons", icon: Ticket },
       { href: "/admin/reviews", label: "Reviews", icon: Star },
+      { href: "/admin/promo-offers", label: "Promo Offers", icon: Megaphone },
     ],
   },
   {
@@ -58,7 +60,11 @@ export default function AdminSidebar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setMobileOpen(false);
+  }
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
