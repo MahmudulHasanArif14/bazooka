@@ -229,7 +229,7 @@ export default function ReviewForm({
       {/* ============================================================ */}
       <div>
         <label className={labelClass}>
-          Add Photos <span className="text-gray-600">(optional, max 5)</span>
+          Add Photos <span style={{ color: "var(--ink2)" }}>(optional, max 5)</span>
         </label>
 
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
@@ -266,15 +266,15 @@ export default function ReviewForm({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={uploading}
-              className="aspect-square border-2 border-dashed rounded-lg flex flex-col items-center justify-center transition-all duration-300 disabled:opacity-50 group hover:opacity-80"
-              style={{ borderColor: "var(--line)", background: "transparent" }}
+              className="aspect-square border-2 border-dashed rounded-lg flex flex-col items-center justify-center transition-all duration-200 disabled:opacity-50 hover:opacity-80 active:scale-[0.97]"
+              style={{ borderColor: "var(--ink2)", background: "var(--bg2)" }}
             >
               {uploading ? (
-                <Loader2 className="w-5 h-5 text-cyan-400 animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--green)" }} />
               ) : (
                 <>
-                  <ImageIcon className="w-5 h-5 mb-1 transition-colors duration-300" style={{ color: "var(--ink2)" }} />
-                  <span className="text-[10px] uppercase tracking-wider transition-colors duration-300" style={{ color: "var(--ink2)" }}>
+                  <ImageIcon className="w-5 h-5 mb-1" style={{ color: "var(--green)" }} />
+                  <span className="text-[10px] uppercase tracking-wider font-medium" style={{ color: "var(--ink2)" }}>
                     Add
                   </span>
                 </>
