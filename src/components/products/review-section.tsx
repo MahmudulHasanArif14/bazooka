@@ -140,11 +140,11 @@ export default async function ReviewSection({
         </div>
       </FadeIn>
 
-      <div className="grid md:grid-cols-3 gap-8 md:gap-10">
+      <div className="grid lg:grid-cols-3 gap-8 lg:gap-10">
         {/* ============================================================ */}
         {/* SUMMARY + FORM COLUMN */}
         {/* ============================================================ */}
-        <div className="md:col-span-1 space-y-5">
+        <div className="lg:col-span-1 space-y-5">
           {/* Rating Summary Card */}
           <FadeIn y={20} delay={0.1}>
             <div className="rounded-2xl p-6 relative overflow-hidden" style={{ background: "var(--card)", border: "1px solid var(--line)" }}>
@@ -239,7 +239,7 @@ export default async function ReviewSection({
         {/* ============================================================ */}
         {/* REVIEWS LIST COLUMN */}
         {/* ============================================================ */}
-        <div className="md:col-span-2">
+        <div className="lg:col-span-2">
           <FadeIn y={20} delay={0.2}>
             <ReviewList reviews={reviews} showMoreButton={true} />
           </FadeIn>
