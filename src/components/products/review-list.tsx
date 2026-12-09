@@ -144,7 +144,7 @@ export default function ReviewList({
                       {review.profiles?.full_name || "Anonymous"}
                     </p>
                     {review.is_verified_purchase && (
-                      <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-green-500/10 text-green-300 border border-green-500/20 font-medium">
+                      <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full font-medium" style={{ background: "color-mix(in srgb, var(--ok) 12%, transparent)", color: "var(--ok)", border: "1px solid color-mix(in srgb, var(--ok) 25%, transparent)" }}>
                         <CheckCircle className="w-2.5 h-2.5" />
                         Verified Purchase
                       </span>

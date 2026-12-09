@@ -134,8 +134,8 @@ export default async function ReviewSection({
               Feedback
             </span>
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-            Customer Reviews
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight" style={{ color: "var(--ink)" }}>
+            Customer <span style={{ color: "var(--green)" }}>Reviews</span>
           </h2>
         </div>
       </FadeIn>
@@ -219,14 +219,14 @@ export default async function ReviewSection({
                 </a>
               </div>
             ) : userReview ? (
-              <div className="bg-green-500/5 border border-green-500/20 rounded-2xl p-6 text-center">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-green-500/10 border border-green-500/20 mb-3">
-                  <CheckCircle2 className="w-5 h-5 text-green-400" />
+              <div className="rounded-2xl p-6 text-center" style={{ background: "var(--card)", border: "1px solid var(--line)" }}>
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl mb-3" style={{ background: "var(--bg2)", border: "1px solid var(--line)" }}>
+                  <CheckCircle2 className="w-5 h-5" style={{ color: "var(--ok)" }} />
                 </div>
-                <p className="text-sm font-medium text-green-300">
+                <p className="text-sm font-semibold" style={{ color: "var(--ink)" }}>
                   Your review is published
                 </p>
-                <p className="text-xs text-green-400/70 mt-1">
+                <p className="text-xs mt-1" style={{ color: "var(--ink2)" }}>
                   Thank you for helping other shoppers
                 </p>
               </div>

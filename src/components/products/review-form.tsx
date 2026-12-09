@@ -123,9 +123,9 @@ export default function ReviewForm({
   };
 
   const inputClass =
-    "w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-cyan-500/50 focus:bg-white/[0.07] transition";
+    "w-full bg-[var(--bg2)] border border-[var(--line)] text-[var(--ink)] placeholder-[var(--ink2)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[var(--green)] focus:bg-[var(--bg)] transition";
   const labelClass =
-    "block text-[10px] uppercase tracking-[0.25em] text-gray-500 mb-2";
+    "block text-[10px] uppercase tracking-[0.25em] text-[var(--ink2)] mb-2";
 
   // ============================================================
   // COLLAPSED STATE — "WRITE A REVIEW" button
@@ -135,7 +135,8 @@ export default function ReviewForm({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group w-full bg-white text-black py-3.5 rounded-xl text-xs tracking-[0.2em] font-medium hover:bg-gray-200 transition-all duration-300 flex items-center justify-center gap-2"
+        className="group w-full py-3.5 rounded-xl text-xs tracking-[0.2em] font-medium transition-all duration-200 hover:opacity-90 active:scale-[0.98] flex items-center justify-center gap-2"
+        style={{ background: "var(--green)", color: "var(--onGreen)" }}
       >
         <MessageSquare className="w-3.5 h-3.5" />
         WRITE A REVIEW
@@ -149,7 +150,8 @@ export default function ReviewForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 md:p-6 space-y-5 animate-in fade-in slide-in-from-top-2 duration-300"
+      className="rounded-2xl p-5 md:p-6 space-y-5 animate-in fade-in slide-in-from-top-2 duration-300"
+      style={{ background: "var(--card)", border: "1px solid var(--line)" }}
     >
       {/* ============================================================ */}
       {/* RATING */}
@@ -171,8 +173,9 @@ export default function ReviewForm({
                 className={`w-8 h-8 transition-colors duration-200 ${
                   star <= (hovered || rating)
                     ? "fill-yellow-400 text-yellow-400"
-                    : "text-gray-600"
+                    : ""
                 }`}
+                style={star > (hovered || rating) ? { color: "var(--line)" } : undefined}
               />
             </button>
           ))}
@@ -198,7 +201,7 @@ export default function ReviewForm({
       {/* ============================================================ */}
       <div>
         <label className={labelClass}>
-          Review <span className="text-red-400">*</span>
+          Review <span style={{ color: "var(--err)" }}>*</span>
         </label>
         <textarea
           value={comment}
@@ -211,11 +214,10 @@ export default function ReviewForm({
           className={`${inputClass} resize-none`}
         />
         <div className="flex justify-between items-center mt-2">
-          <p className="text-[10px] text-gray-600">Minimum 10 characters</p>
+          <p className="text-[10px]" style={{ color: "var(--ink2)" }}>Minimum 10 characters</p>
           <p
-            className={`text-[10px] tabular-nums ${
-              comment.length > 1800 ? "text-amber-400" : "text-gray-600"
-            }`}
+            className="text-[10px] tabular-nums"
+            style={{ color: comment.length > 1800 ? "var(--mustard)" : "var(--ink2)" }}
           >
             {comment.length} / 2000
           </p>
@@ -234,7 +236,8 @@ export default function ReviewForm({
           {images.map((img, i) => (
             <div
               key={i}
-              className="relative aspect-square rounded-lg overflow-hidden border border-white/10 group bg-white/5"
+              className="relative aspect-square rounded-lg overflow-hidden group"
+              style={{ border: "1px solid var(--line)", background: "var(--bg2)" }}
             >
               <Image
                 src={img.url}
@@ -263,14 +266,15 @@ export default function ReviewForm({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={uploading}
-              className="aspect-square border-2 border-dashed border-white/10 rounded-lg flex flex-col items-center justify-center hover:border-cyan-500/40 hover:bg-cyan-500/5 transition-all duration-300 disabled:opacity-50 group"
+              className="aspect-square border-2 border-dashed rounded-lg flex flex-col items-center justify-center transition-all duration-300 disabled:opacity-50 group hover:opacity-80"
+              style={{ borderColor: "var(--line)", background: "transparent" }}
             >
               {uploading ? (
                 <Loader2 className="w-5 h-5 text-cyan-400 animate-spin" />
               ) : (
                 <>
-                  <ImageIcon className="w-5 h-5 text-gray-500 group-hover:text-cyan-400 transition-colors duration-300 mb-1" />
-                  <span className="text-[10px] uppercase tracking-wider text-gray-500 group-hover:text-cyan-300 transition-colors duration-300">
+                  <ImageIcon className="w-5 h-5 mb-1 transition-colors duration-300" style={{ color: "var(--ink2)" }} />
+                  <span className="text-[10px] uppercase tracking-wider transition-colors duration-300" style={{ color: "var(--ink2)" }}>
                     Add
                   </span>
                 </>
@@ -291,7 +295,7 @@ export default function ReviewForm({
         />
 
         {uploading && (
-          <p className="text-xs text-cyan-300 mt-2 flex items-center gap-1.5">
+          <p className="text-xs mt-2 flex items-center gap-1.5" style={{ color: "var(--ok)" }}>
             <Loader2 className="w-3 h-3 animate-spin" />
             Uploading images...
           </p>
@@ -305,7 +309,8 @@ export default function ReviewForm({
         <button
           type="submit"
           disabled={submitting || uploading}
-          className="flex-1 min-w-[180px] bg-white text-black py-3 rounded-lg text-xs tracking-[0.2em] font-medium hover:bg-gray-200 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed transition-all duration-300 flex items-center justify-center gap-2"
+          className="flex-1 min-w-[180px] py-3 rounded-lg text-xs tracking-[0.2em] font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2"
+          style={{ background: "var(--green)", color: "var(--onGreen)" }}
         >
           {submitting ? (
             <>
@@ -327,7 +332,8 @@ export default function ReviewForm({
             setImages([]);
           }}
           disabled={submitting || uploading}
-          className="px-6 py-3 border border-white/10 text-gray-300 rounded-lg text-xs tracking-[0.2em] font-medium hover:bg-white/5 disabled:opacity-50 transition-all duration-300"
+          className="px-6 py-3 rounded-lg text-xs tracking-[0.2em] font-medium hover:opacity-70 disabled:opacity-50 transition-all duration-200"
+          style={{ border: "1px solid var(--line)", color: "var(--ink2)" }}
         >
           CANCEL
         </button>
